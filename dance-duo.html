@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>同台 · 一支双人舞</title>
+<meta name="description" content="用两张照片捏出来的两个 3D 小人，在粉彩小舞台上跳一支 16 秒循环迪斯科。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="同台 · 一支双人舞">
+<meta property="og:description" content="两个 3D 小人，一支 16 秒循环迪斯科。鼠标拖动转镜头，点开音乐一起看。">
+<meta property="og:image" content="https://nn29-campus.github.io/battle-college/dance-duo-cover.png">
+<meta property="og:url" content="https://nn29-campus.github.io/battle-college/dance-duo.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f8efe4">
+
+<style>
+  :root{
+    --ink:#3a2e27; --muted:#7d6c60; --glass:rgba(255,255,255,.66);
+  }
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; height:100%; overflow:hidden; color:var(--ink);
+    background: radial-gradient(1100px 700px at 50% 36%, #fffaf3 0%, #f8efe4 46%, #e6edf4 100%);
+    font-family:"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  canvas#stage{
+    position:fixed; inset:0; width:100%; height:100%; display:block;
+    cursor:grab; touch-action:none;
+  }
+  #hud{ position:fixed; inset:0; pointer-events:none; transition:opacity .35s ease; }
+  body.clean #hud{ opacity:0; visibility:hidden; }
+  body:not(.ready) #hud{ opacity:0; }
+
+  .title{
+    position:absolute; top:clamp(18px,4vh,44px); left:clamp(20px,4vw,56px);
+    max-width:min(520px,82vw);
+  }
+  .kicker{
+    font-size:11px; letter-spacing:.34em; color:#9a8a7d; font-weight:600; margin-bottom:10px;
+  }
+  .title h1{
+    margin:0; font-size:clamp(30px,4.2vw,54px); line-height:1.02;
+    letter-spacing:.02em; font-weight:800; text-shadow:0 1px 0 rgba(255,255,255,.6);
+  }
+  .title h1 span{
+    display:block; margin-top:10px; font-size:clamp(14px,1.5vw,19px);
+    font-weight:600; letter-spacing:.22em; color:#5d7b83;
+  }
+  .title p{
+    margin:14px 0 0; font-size:clamp(12px,1.1vw,14px); line-height:1.7; color:var(--muted);
+  }
+
+  .labels{
+    position:absolute; left:clamp(20px,4vw,56px); bottom:clamp(26px,5vh,48px);
+    display:flex; flex-direction:column; gap:9px;
+  }
+  .tag{
+    display:flex; align-items:center; gap:9px; padding:8px 14px 8px 10px;
+    background:var(--glass); backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.85); border-radius:999px;
+    box-shadow:0 8px 24px rgba(90,70,50,.08);
+    font-size:12px; color:#5f5147; width:max-content;
+  }
+  .tag b{ font-weight:700; color:#40332b; }
+  .tag span{ color:#857367; }
+  .dot{
+    width:10px; height:10px; border-radius:50%; display:inline-block;
+    box-shadow:0 0 0 3px rgba(255,255,255,.7);
+  }
+  .dot-a{ background:#d79a6b; }
+  .dot-b{ background:#9fc9e8; }
+
+  .bar{
+    position:absolute; left:50%; bottom:clamp(20px,4vh,34px); transform:translateX(-50%);
+    display:flex; align-items:center; gap:7px; padding:8px 10px;
+    background:var(--glass); backdrop-filter:blur(14px);
+    border:1px solid rgba(255,255,255,.9); border-radius:999px;
+    box-shadow:0 12px 34px rgba(80,60,40,.12);
+    pointer-events:auto; flex-wrap:wrap; justify-content:center; max-width:min(94vw,900px);
+  }
+  .bar button{
+    appearance:none; border:0; background:transparent; color:#5f5147; font:inherit;
+    font-size:13px; font-weight:600; padding:7px 13px; border-radius:999px; cursor:pointer;
+    transition:background .18s ease, color .18s ease, transform .18s ease; white-space:nowrap;
+  }
+  .bar button:hover{ background:rgba(140,195,211,.22); color:#3b5f68; }
+  .bar button:active{ transform:scale(.96); }
+  .bar button.on{ background:#31555c; color:#fff; }
+  .bar .sep{ width:1px; height:18px; background:rgba(120,100,80,.18); margin:0 3px; }
+
+  .hint{
+    position:absolute; right:clamp(18px,3vw,40px); bottom:clamp(28px,5vh,50px);
+    font-size:11.5px; color:#9b8a7c; letter-spacing:.02em;
+    background:rgba(255,255,255,.42); padding:6px 12px; border-radius:999px;
+    backdrop-filter:blur(8px);
+  }
+  kbd{
+    font:inherit; font-size:10px; padding:1px 4px; border-radius:4px;
+    border:1px solid rgba(120,100,80,.25); background:rgba(255,255,255,.6);
+  }
+
+  #fallback{
+    position:fixed; inset:0; display:flex; align-items:center; justify-content:center;
+    padding:30px; text-align:center; font-size:15px; line-height:1.8; color:#6c5a4c;
+    background:#fbf5ee; z-index:10;
+  }
+  #fallback[hidden]{ display:none; }
+
+  @media (max-width:1120px){
+    .labels, .hint{ display:none; }
+  }
+  @media (max-width:820px){
+    .labels{ display:none; }
+    .hint{ display:none; }
+    .title p{ max-width:72vw; }
+    .bar{ bottom:14px; gap:2px; padding:6px; max-width:96vw; }
+    .bar button{ font-size:12px; padding:6px 9px; }
+  }
+  @media (max-height:560px){
+    .title p, .kicker, .labels, .hint{ display:none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="两个 3D 小人跳舞的舞台"></canvas>
+
+<div id="fallback" hidden>
+  这个浏览器没能启动 WebGL，3D 舞台暂时画不出来。<br>
+  换一个现代浏览器（Chrome / Edge / Firefox）再打开试试。
+</div>
+
+<div id="hud">
+  <header class="title">
+    <div class="kicker">DUO · 3D DANCE PLAYGROUND</div>
+    <h1>同台<span>一支双人舞</span></h1>
+    <p>用两张照片捏出来的 3D 小人，自己编了一段迪斯科。</p>
+  </header>
+
+  <div class="labels">
+    <div class="tag"><i class="dot dot-a"></i><b>图一</b><span>厚实 · 络腮胡 · 深色背心</span></div>
+    <div class="tag"><i class="dot dot-b"></i><b>图二</b><span>清瘦 · 黑框眼镜 · 蓝白玫瑰</span></div>
+  </div>
+
+  <div class="bar">
+    <button id="btnPause" type="button">⏸ 暂停</button>
+    <button id="btnMusic" type="button">♪ 打开音乐</button>
+    <span class="sep"></span>
+    <button data-cam="full" type="button">全景</button>
+    <button data-cam="a" type="button">镜头 A</button>
+    <button data-cam="b" type="button">镜头 B</button>
+    <button data-cam="top" type="button">俯拍</button>
+    <button data-cam="orbit" type="button" class="on">环绕</button>
+  </div>
+
+  <div class="hint">拖动旋转 · 滚轮 / 双指缩放 · 空格暂停 · <kbd>H</kbd> 隐藏界面</div>
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   同台 · 双人舞  —  自包含 WebGL 小引擎
+   无外部依赖：自己算矩阵、生成几何体、编译卡通着色器
+   ============================================================ */
+
+const TAU = Math.PI * 2;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+function smoothstep(a, b, x) { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
+function mulberry32(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hx(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+}
+
+/* ---------------- mat4 / mat3 ---------------- */
+function m4id() { return new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); }
+function m4mul(a, b) {
+  const o = new Float32Array(16);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+    let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k];
+    o[c * 4 + r] = s;
+  }
+  return o;
+}
+function m4persp(fovy, aspect, near, far) {
+  const f = 1 / Math.tan(fovy / 2), nf = 1 / (near - far);
+  const o = new Float32Array(16);
+  o[0] = f / aspect; o[5] = f; o[10] = (far + near) * nf; o[11] = -1;
+  o[14] = 2 * far * near * nf;
+  return o;
+}
+function m4lookat(eye, target, up) {
+  let fx = target[0] - eye[0], fy = target[1] - eye[1], fz = target[2] - eye[2];
+  let fl = Math.hypot(fx, fy, fz) || 1; fx /= fl; fy /= fl; fz /= fl;
+  let sx = fy * up[2] - fz * up[1], sy = fz * up[0] - fx * up[2], sz = fx * up[1] - fy * up[0];
+  let sl = Math.hypot(sx, sy, sz) || 1; sx /= sl; sy /= sl; sz /= sl;
+  const ux = sy * fz - sz * fy, uy = sz * fx - sx * fz, uz = sx * fy - sy * fx;
+  const o = new Float32Array(16);
+  o[0] = sx; o[1] = ux; o[2] = -fx; o[3] = 0;
+  o[4] = sy; o[5] = uy; o[6] = -fy; o[7] = 0;
+  o[8] = sz; o[9] = uz; o[10] = -fz; o[11] = 0;
+  o[12] = -(sx * eye[0] + sy * eye[1] + sz * eye[2]);
+  o[13] = -(ux * eye[0] + uy * eye[1] + uz * eye[2]);
+  o[14] = fx * eye[0] + fy * eye[1] + fz * eye[2];
+  o[15] = 1;
+  return o;
+}
+function rotX(a) { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]; }
+function rotY(a) { const c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]; }
+function rotZ(a) { const c = Math.cos(a), s = Math.sin(a); return [c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; }
+/* R = Ry * Rx * Rz */
+function rotMat(x, y, z) {
+  const m = m4mul(rotY(y), m4mul(rotX(x), rotZ(z)));
+  return m;
+}
+function m4trs(pos, rot, scale) {
+  const rm = rotMat(rot[0] || 0, rot[1] || 0, rot[2] || 0);
+  const sx = scale[0], sy = scale[1], sz = scale[2];
+  rm[0] *= sx; rm[1] *= sx; rm[2] *= sx;
+  rm[4] *= sy; rm[5] *= sy; rm[6] *= sy;
+  rm[8] *= sz; rm[9] *= sz; rm[10] *= sz;
+  rm[12] = pos[0]; rm[13] = pos[1]; rm[14] = pos[2]; rm[15] = 1;
+  return rm;
+}
+/* normal matrix = transpose(inverse(upper3x3(M))), returned column-major mat3 */
+function m3normal(m) {
+  const a00 = m[0], a10 = m[1], a20 = m[2];
+  const a01 = m[4], a11 = m[5], a21 = m[6];
+  const a02 = m[8], a12 = m[9], a22 = m[10];
+  const det = a00 * (a11 * a22 - a12 * a21) - a01 * (a10 * a22 - a12 * a20) + a02 * (a10 * a21 - a11 * a20) || 1e-8;
+  const d = 1 / det;
+  const i00 = (a11 * a22 - a12 * a21) * d, i01 = (a02 * a21 - a01 * a22) * d, i02 = (a01 * a12 - a02 * a11) * d;
+  const i10 = (a12 * a20 - a10 * a22) * d, i11 = (a00 * a22 - a02 * a20) * d, i12 = (a02 * a10 - a00 * a12) * d;
+  const i20 = (a10 * a21 - a11 * a20) * d, i21 = (a01 * a20 - a00 * a21) * d, i22 = (a00 * a11 - a01 * a10) * d;
+  return new Float32Array([i00, i01, i02, i10, i11, i12, i20, i21, i22]);
+}
+
+/* ---------------- scene graph ---------------- */
+function node(parent, x, y, z) {
+  const n = { pos: [x || 0, y || 0, z || 0], rot: [0, 0, 0], scale: [1, 1, 1], children: [], mesh: null };
+  if (parent) parent.children.push(n);
+  return n;
+}
+function addPart(parent, geo, mat, x, y, z, sx, sy, sz, opt) {
+  const n = node(parent, x, y, z);
+  n.scale = [sx, sy, sz];
+  if (opt && opt.rot) n.rot = opt.rot;
+  n.mesh = {
+    geo, mat,
+    outline: (opt && opt.outline !== undefined) ? opt.outline : 0.011,
+    oColor: opt && opt.oColor,
+  };
+  return n;
+}
+
+/* ---------------- geometry builders ---------------- */
+function buildSphere(segU, segV) {
+  const pos = [], norm = [], uv = [], idx = [];
+  for (let iv = 0; iv <= segV; iv++) {
+    const v = iv / segV, lat = v * Math.PI, sy = Math.cos(lat), sr = Math.sin(lat);
+    for (let iu = 0; iu <= segU; iu++) {
+      const u = iu / segU, lon = u * TAU;
+      const x = sr * Math.cos(lon), z = sr * Math.sin(lon);
+      pos.push(x, sy, z); norm.push(x, sy, z); uv.push(u, v);
+    }
+  }
+  for (let iv = 0; iv < segV; iv++) for (let iu = 0; iu < segU; iu++) {
+    const a = iv * (segU + 1) + iu, b = a + 1, c = a + segU + 1, d = c + 1;
+    idx.push(a, b, c, b, d, c);
+  }
+  return { pos, norm, uv, idx };
+}
+function buildTorus(R, r, segU, segV, u0, u1) {
+  u0 = u0 === undefined ? 0 : u0; u1 = u1 === undefined ? TAU : u1;
+  const pos = [], norm = [], uv = [], idx = [];
+  for (let iu = 0; iu <= segU; iu++) {
+    const u = lerp(u0, u1, iu / segU), cu = Math.cos(u), su = Math.sin(u);
+    for (let iv = 0; iv <= segV; iv++) {
+      const v = (iv / segV) * TAU, cv = Math.cos(v), sv = Math.sin(v);
+      pos.push((R + r * cv) * cu, (R + r * cv) * su, r * sv);
+      norm.push(cv * cu, cv * su, sv);
+      uv.push(iu / segU, iv / segV);
+    }
+  }
+  for (let iu = 0; iu < segU; iu++) for (let iv = 0; iv < segV; iv++) {
+    const a = iu * (segV + 1) + iv, b = a + segV + 1, c = a + 1, d = b + 1;
+    idx.push(a, b, c, b, d, c);
+  }
+  return { pos, norm, uv, idx };
+}
+function buildCylinder(rTop, rBot, h, seg) {
+  const pos = [], norm = [], uv = [], idx = [];
+  const slope = (rBot - rTop) / h;
+  // side
+  for (let iu = 0; iu <= seg; iu++) {
+    const u = iu / seg, lon = u * TAU, cx = Math.cos(lon), sz = Math.sin(lon);
+    for (let iv = 0; iv < 2; iv++) {
+      const y = iv === 0 ? h / 2 : -h / 2, r = iv === 0 ? rTop : rBot;
+      pos.push(cx * r, y, sz * r);
+      const nl = Math.hypot(cx, slope, sz) || 1;
+      norm.push(cx / nl, slope / nl, sz / nl);
+      uv.push(u, iv);
+    }
+  }
+  for (let iu = 0; iu < seg; iu++) {
+    const a = iu * 2, b = a + 2, c = a + 1, d = b + 1;
+    idx.push(a, b, c, b, d, c);
+  }
+  // caps (added as extra vertices)
+  function cap(r, y, up) {
+    const base = pos.length / 3;
+    pos.push(0, y, 0); norm.push(0, up ? 1 : -1, 0); uv.push(0.5, 0.5);
+    for (let i = 0; i <= seg; i++) {
+      const lo = (i / seg) * TAU, cx = Math.cos(lo), sz = Math.sin(lo);
+      pos.push(cx * r, y, sz * r); norm.push(0, up ? 1 : -1, 0); uv.push((cx + 1) / 2, (sz + 1) / 2);
+    }
+    for (let i = 0; i < seg; i++) {
+      if (up) idx.push(base, base + i + 2, base + i + 1);
+      else idx.push(base, base + i + 1, base + i + 2);
+    }
+  }
+  cap(rTop, h / 2, true);
+  cap(rBot, -h / 2, false);
+  return { pos, norm, uv, idx };
+}
+function buildBox(w, h, d) {
+  const x = w / 2, y = h / 2, z = d / 2;
+  const pos = [], norm = [], uv = [], idx = [];
+  function face(pts, n) {
+    const base = pos.length / 3;
+    for (let i = 0; i < 4; i++) { pos.push(pts[i][0], pts[i][1], pts[i][2]); norm.push(n[0], n[1], n[2]); }
+    uv.push(0, 0, 1, 0, 1, 1, 0, 1);
+    idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
+  face([[x, -y, z], [x, -y, -z], [x, y, -z], [x, y, z]], [1, 0, 0]);
+  face([[-x, -y, -z], [-x, -y, z], [-x, y, z], [-x, y, -z]], [-1, 0, 0]);
+  face([[-x, y, z], [x, y, z], [x, y, -z], [-x, y, -z]], [0, 1, 0]);
+  face([[-x, -y, -z], [x, -y, -z], [x, -y, z], [-x, -y, z]], [0, -1, 0]);
+  face([[-x, -y, z], [x, -y, z], [x, y, z], [-x, y, z]], [0, 0, 1]);
+  face([[x, -y, -z], [-x, -y, -z], [-x, y, -z], [x, y, -z]], [0, 0, -1]);
+  return { pos, norm, uv, idx };
+}
+function buildBillboard() {
+  const pos = [-0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0];
+  const norm = [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1];
+  const uv = [0, 1, 1, 1, 1, 0, 0, 0];
+  const idx = [0, 1, 2, 0, 2, 3];
+  return { pos, norm, uv, idx };
+}
+function buildGround() {
+  const pos = [-0.5, 0, -0.5, -0.5, 0, 0.5, 0.5, 0, 0.5, 0.5, 0, -0.5];
+  const norm = [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0];
+  const uv = [0, 0, 0, 1, 1, 1, 1, 0];
+  const idx = [0, 1, 2, 0, 2, 3];
+  return { pos, norm, uv, idx };
+}
+function buildDisc(seg, facing) {
+  // facing 'up' (XZ, +Y) or 'front' (XY, +Z)
+  const pos = [], norm = [], uv = [], idx = [];
+  pos.push(0, 0, 0); norm.push(...(facing === 'up' ? [0, 1, 0] : [0, 0, 1])); uv.push(0.5, 0.5);
+  for (let i = 0; i <= seg; i++) {
+    const a = (i / seg) * TAU, c = Math.cos(a), s = Math.sin(a);
+    if (facing === 'up') {
+      pos.push(c, 0, s); uv.push((c + 1) / 2, (s + 1) / 2);
+    } else {
+      pos.push(c, s, 0); uv.push((c + 1) / 2, 1 - (s + 1) / 2);
+    }
+    norm.push(...(facing === 'up' ? [0, 1, 0] : [0, 0, 1]));
+  }
+  for (let i = 0; i < seg; i++) {
+    if (facing === 'up') idx.push(0, i + 2, i + 1);
+    else idx.push(0, i + 1, i + 2);
+  }
+  return { pos, norm, uv, idx };
+}
+function flattenGeometry(g) {
+  const pos = [], norm = [], uv = [], idx = [];
+  for (let i = 0; i < g.idx.length; i += 3) {
+    const ia = g.idx[i], ib = g.idx[i + 1], ic = g.idx[i + 2];
+    const ax = g.pos[ia * 3], ay = g.pos[ia * 3 + 1], az = g.pos[ia * 3 + 2];
+    const bx = g.pos[ib * 3], by = g.pos[ib * 3 + 1], bz = g.pos[ib * 3 + 2];
+    const cx = g.pos[ic * 3], cy = g.pos[ic * 3 + 1], cz = g.pos[ic * 3 + 2];
+    let nx = (by - ay) * (cz - az) - (bz - az) * (cy - ay);
+    let ny = (bz - az) * (cx - ax) - (bx - ax) * (cz - az);
+    let nz = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+    const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+    if (Math.hypot(nx, ny, nz) < 0.5) continue;
+    const base = pos.length / 3;
+    for (const k of [ia, ib, ic]) {
+      pos.push(g.pos[k * 3], g.pos[k * 3 + 1], g.pos[k * 3 + 2]);
+      norm.push(nx, ny, nz);
+      uv.push(g.uv[k * 2], g.uv[k * 2 + 1]);
+    }
+    idx.push(base, base + 1, base + 2);
+  }
+  return { pos, norm, uv, idx };
+}
+
+/* ============================================================
+   GL INIT
+   ============================================================ */
+let canvas = null, gl = null, GEOS = {}, TEX = {}, MATS = {};
+let projM = m4id(), viewM = m4id(), viewProj = m4id(), camPos = [0, 2, 8];
+const LIGHT_DIR = (() => { const l = Math.hypot(0.38, 0.82, 0.58); return [0.38 / l, 0.82 / l, 0.58 / l]; })();
+
+const VS_MAIN = `
+attribute vec3 aPos; attribute vec3 aNormal; attribute vec2 aUV;
+uniform mat4 uWorld, uVP; uniform mat3 uNM;
+varying vec3 vN; varying vec3 vW; varying vec2 vUV;
+void main(){
+  vec4 wp = uWorld * vec4(aPos, 1.0);
+  vW = wp.xyz; vN = normalize(uNM * aNormal); vUV = aUV;
+  gl_Position = uVP * wp;
+}`;
+const FS_MAIN = `
+precision highp float;
+varying vec3 vN; varying vec3 vW; varying vec2 vUV;
+uniform vec3 uColor; uniform sampler2D uTex; uniform float uHasTex;
+uniform float uUnlit; uniform vec3 uLightDir; uniform vec3 uCamPos; uniform float uRim;
+void main(){
+  vec3 base = uColor;
+  if (uHasTex > 0.5) base *= texture2D(uTex, vUV).rgb;
+  vec3 n = normalize(vN);
+  float ndl = dot(n, uLightDir);
+  float band = smoothstep(-0.02, 0.12, ndl) * 0.55 + smoothstep(0.52, 0.66, ndl) * 0.45;
+  vec3 lit = base * (0.68 + 0.32 * band);
+  lit += base * 0.06 * (0.5 + 0.5 * n.y);
+  vec3 V = normalize(uCamPos - vW);
+  float rim = pow(1.0 - max(dot(n, V), 0.0), 3.0);
+  lit += vec3(1.0, 0.95, 0.9) * rim * uRim;
+  vec3 col = mix(lit, base, uUnlit);
+  gl_FragColor = vec4(col, 1.0);
+}`;
+const VS_OUTLINE = `
+attribute vec3 aPos; attribute vec3 aNormal;
+uniform mat4 uWorld, uVP; uniform mat3 uNM; uniform float uOutline;
+void main(){
+  vec4 wp = uWorld * vec4(aPos, 1.0);
+  vec3 wn = normalize(uNM * aNormal);
+  wp.xyz += wn * uOutline;
+  gl_Position = uVP * wp;
+}`;
+const FS_OUTLINE = `
+precision mediump float;
+uniform vec3 uColor;
+void main(){ gl_FragColor = vec4(uColor, 1.0); }`;
+const VS_FLAT = `
+attribute vec3 aPos;
+uniform mat4 uWorld, uVP;
+void main(){ gl_Position = uVP * uWorld * vec4(aPos, 1.0); }`;
+const FS_FLAT = `
+precision mediump float;
+uniform vec4 uColor;
+void main(){ gl_FragColor = uColor; }`;
+const VS_POINT = `
+attribute vec3 aPos; attribute vec3 aColor; attribute float aSize; attribute float aAlpha;
+uniform mat4 uVP; uniform float uScale;
+varying vec3 vC; varying float vA;
+void main(){
+  vec4 p = uVP * vec4(aPos, 1.0);
+  gl_Position = p;
+  gl_PointSize = clamp(aSize * uScale / max(p.w, 0.001), 1.0, 96.0);
+  vC = aColor; vA = aAlpha;
+}`;
+const FS_POINT = `
+precision mediump float;
+uniform sampler2D uTex;
+varying vec3 vC; varying float vA;
+void main(){
+  vec4 t = texture2D(uTex, gl_PointCoord);
+  gl_FragColor = vec4(t.rgb * vC, t.a * vA);
+}`;
+
+let MAIN, OUTLINE, FLAT, POINT;
+
+function makeProgram(vsSrc, fsSrc) {
+  function sh(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      console.error('shader error', gl.getShaderInfoLog(s));
+      throw new Error('shader compile failed');
+    }
+    return s;
+  }
+  const p = gl.createProgram();
+  gl.attachShader(p, sh(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fsSrc));
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) {
+    console.error('link error', gl.getProgramInfoLog(p));
+    throw new Error('program link failed');
+  }
+  return p;
+}
+function ulocs(p, names) { const o = {}; for (const n of names) o[n] = gl.getUniformLocation(p, n); return o; }
+function alocs(p, names) { const o = {}; for (const n of names) o[n] = gl.getAttribLocation(p, n); return o; }
+
+function uploadGeo(g) {
+  function buf(arr) {
+    const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return b;
+  }
+  const ib = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(g.idx), gl.STATIC_DRAW);
+  return { posBuf: buf(g.pos), normBuf: buf(g.norm), uvBuf: buf(g.uv), idxBuf: ib, count: g.idx.length };
+}
+
+/* ---------------- texture painting ---------------- */
+function makeCanvas(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); draw(g, w, h); return c;
+}
+function uploadTex(cv, repeat) {
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+  const an = gl.getExtension('EXT_texture_filter_anisotropic');
+  if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  gl.bindTexture(gl.TEXTURE_2D, null);
+  return t;
+}
+
+function paintTextures() {
+  // floor: cream checker
+  TEX.floor = uploadTex(makeCanvas(512, 512, (g, w, h) => {
+    g.fillStyle = '#f9f0e4'; g.fillRect(0, 0, w, h);
+    const n = 16, s = w / n;
+    g.fillStyle = '#efdfcd';
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if ((x + y) % 2) g.fillRect(x * s, y * s, s, s);
+    g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 2;
+    for (let i = 0; i <= n; i++) {
+      g.beginPath(); g.moveTo(i * s, 0); g.lineTo(i * s, h); g.stroke();
+      g.beginPath(); g.moveTo(0, i * s); g.lineTo(w, i * s); g.stroke();
+    }
+    // soft light pool
+    const rg = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, w * 0.6);
+    rg.addColorStop(0, 'rgba(255,255,255,0.28)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, w, h);
+  }), true);
+
+  // stage top: pastel concentric rings + confetti
+  TEX.stage = uploadTex(makeCanvas(512, 512, (g, w, h) => {
+    const c = w / 2, R = w / 2;
+    g.clearRect(0, 0, w, h);
+    function ring(r, col) { g.beginPath(); g.arc(c, c, r * R, 0, TAU); g.fillStyle = col; g.fill(); }
+    ring(1.0, '#b9dbe6');
+    ring(0.925, '#fff8ec');
+    ring(0.88, '#ffe2cc');
+    ring(0.70, '#fff8ec');
+    ring(0.62, '#ffd9c0');
+    ring(0.42, '#fff8ec');
+    ring(0.395, '#b9dbe6');
+    ring(0.30, '#fff8ec');
+    // confetti sprinkles
+    const rnd = mulberry32(11);
+    const cols = ['#ffb5a3', '#9fc9e8', '#ffd78f', '#b8dfcf', '#f5a8b8'];
+    for (let i = 0; i < 70; i++) {
+      const a = rnd() * TAU, rr = Math.sqrt(rnd()) * 0.36 * R;
+      const x = c + Math.cos(a) * rr, y = c + Math.sin(a) * rr;
+      g.fillStyle = cols[(rnd() * cols.length) | 0];
+      g.beginPath(); g.arc(x, y, 2 + rnd() * 3.5, 0, TAU); g.fill();
+    }
+  }));
+
+  // shirt: grey / cream horizontal stripes with tiny stars
+  TEX.shirt = uploadTex(makeCanvas(512, 512, (g, w, h) => {
+    g.fillStyle = '#f8f4ed'; g.fillRect(0, 0, w, h);
+    const bands = 14, bh = h / bands;
+    for (let i = 0; i < bands; i++) {
+      if (i % 2) { g.fillStyle = '#c3b9a8'; g.fillRect(0, i * bh, w, bh); }
+      g.fillStyle = 'rgba(255,255,255,0.35)'; g.fillRect(0, i * bh, w, Math.max(1, bh * 0.06));
+    }
+    const rnd = mulberry32(23);
+    function star(cx, cy, r) {
+      g.beginPath();
+      for (let k = 0; k < 8; k++) {
+        const rr = k % 2 ? r * 0.36 : r;
+        const a = (k / 8) * TAU - Math.PI / 2;
+        if (k === 0) g.moveTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+        else g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
+      }
+      g.closePath(); g.fill();
+    }
+    g.fillStyle = '#4d443b';
+    for (let i = 0; i < 50; i++) star(rnd() * w, rnd() * h, 4.5 + rnd() * 4);
+  }), true);
+
+  // backdrop: cream → mist blue with soft curtain folds
+  TEX.wall = uploadTex(makeCanvas(512, 1024, (g, w, h) => {
+    const lg = g.createLinearGradient(0, 0, 0, h);
+    lg.addColorStop(0, '#fdf8f1'); lg.addColorStop(0.55, '#f8f2e9'); lg.addColorStop(1, '#e4edf3');
+    g.fillStyle = lg; g.fillRect(0, 0, w, h);
+    const rnd = mulberry32(5);
+    for (let i = 0; i < 26; i++) {
+      const x = (i / 26) * w + rnd() * 12, ww = 8 + rnd() * 26;
+      const light = rnd() > 0.5;
+      const lg2 = g.createLinearGradient(x, 0, x + ww, 0);
+      const a = light ? 0.10 + rnd() * 0.10 : 0.05 + rnd() * 0.05;
+      const col = light ? '255,255,255' : '170,185,200';
+      lg2.addColorStop(0, 'rgba(' + col + ',0)');
+      lg2.addColorStop(0.5, 'rgba(' + col + ',' + a + ')');
+      lg2.addColorStop(1, 'rgba(' + col + ',0)');
+      g.fillStyle = lg2; g.fillRect(x - 4, 0, ww + 8, h);
+    }
+    // faint warm light bloom
+    const rg = g.createRadialGradient(w / 2, h * 0.42, 10, w / 2, h * 0.42, w * 0.8);
+    rg.addColorStop(0, 'rgba(255,246,225,0.35)'); rg.addColorStop(1, 'rgba(255,246,225,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, w, h);
+  }));
+
+  // heart sprite
+  TEX.heart = uploadTex(makeCanvas(128, 128, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    g.save();
+    g.shadowColor = 'rgba(255,120,160,0.7)'; g.shadowBlur = 14;
+    const lg = g.createLinearGradient(30, 20, 100, 110);
+    lg.addColorStop(0, '#ffc2d6'); lg.addColorStop(1, '#ff6d9d');
+    g.fillStyle = lg;
+    g.beginPath();
+    g.moveTo(64, 106);
+    g.bezierCurveTo(14, 74, 10, 30, 38, 26);
+    g.bezierCurveTo(52, 24, 62, 34, 64, 43);
+    g.bezierCurveTo(66, 34, 76, 24, 90, 26);
+    g.bezierCurveTo(118, 30, 114, 74, 64, 106);
+    g.closePath(); g.fill();
+    g.restore();
+    g.fillStyle = 'rgba(255,255,255,0.65)';
+    g.beginPath(); g.ellipse(46, 46, 10, 6, -0.6, 0, TAU); g.fill();
+  }));
+
+  // sparkle sprite
+  TEX.spark = uploadTex(makeCanvas(128, 128, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    const c = 64;
+    const rg = g.createRadialGradient(c, c, 0, c, c, 60);
+    rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(0.25, 'rgba(255,250,235,0.85)');
+    rg.addColorStop(0.6, 'rgba(255,245,220,0.18)'); rg.addColorStop(1, 'rgba(255,245,220,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineCap = 'round';
+    g.lineWidth = 3; g.beginPath(); g.moveTo(c, 8); g.lineTo(c, 120); g.stroke();
+    g.lineWidth = 2; g.beginPath(); g.moveTo(8, c); g.lineTo(120, c); g.stroke();
+  }));
+}
+
+/* ---------------- renderer API ---------------- */
+function setView(eye, target, fovDeg, aspect) {
+  projM = m4persp(fovDeg * Math.PI / 180, aspect, 0.1, 80);
+  viewM = m4lookat(eye, target, [0, 1, 0]);
+  viewProj = m4mul(projM, viewM);
+  camPos = [eye[0], eye[1], eye[2]];
+}
+function beginFrame(w, h) {
+  gl.viewport(0, 0, w, h);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+  gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); gl.disable(gl.BLEND);
+  gl.useProgram(MAIN.p);
+  gl.uniformMatrix4fv(MAIN.u.uVP, false, viewProj);
+  gl.uniform3fv(MAIN.u.uLightDir, LIGHT_DIR);
+  gl.uniform3fv(MAIN.u.uCamPos, camPos);
+  gl.uniform1i(MAIN.u.uTex, 0);
+  gl.useProgram(OUTLINE.p);
+  gl.uniformMatrix4fv(OUTLINE.u.uVP, false, viewProj);
+  gl.useProgram(FLAT.p);
+  gl.uniformMatrix4fv(FLAT.u.uVP, false, viewProj);
+  gl.useProgram(POINT.p);
+  gl.uniformMatrix4fv(POINT.u.uVP, false, viewProj);
+  gl.uniform1i(POINT.u.uTex, 0);
+}
+
+function bindAttrib(program, geo) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, geo.posBuf);
+  gl.enableVertexAttribArray(program.a.aPos);
+  gl.vertexAttribPointer(program.a.aPos, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, geo.normBuf);
+  if (program.a.aNormal >= 0) {
+    gl.enableVertexAttribArray(program.a.aNormal);
+    gl.vertexAttribPointer(program.a.aNormal, 3, gl.FLOAT, false, 0, 0);
+  }
+  if (program.a.aUV >= 0) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, geo.uvBuf);
+    gl.enableVertexAttribArray(program.a.aUV);
+    gl.vertexAttribPointer(program.a.aUV, 2, gl.FLOAT, false, 0, 0);
+  }
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, geo.idxBuf);
+}
+const DEFAULT_OUTLINE = [0.16, 0.105, 0.08];
+
+function drawNode(n, parentWorld) {
+  const local = m4trs(n.pos, n.rot, n.scale);
+  const world = parentWorld ? m4mul(parentWorld, local) : local;
+  if (n.mesh) {
+    const geo = GEOS[n.mesh.geo], mat = MATS[n.mesh.mat];
+    if (!geo || !mat) { console.error('missing geo/mat', n.mesh.geo, n.mesh.mat); }
+    else {
+      const nm = m3normal(world);
+      gl.useProgram(MAIN.p);
+      bindAttrib(MAIN, geo);
+      gl.uniformMatrix4fv(MAIN.u.uWorld, false, world);
+      gl.uniformMatrix3fv(MAIN.u.uNM, false, nm);
+      gl.uniform3fv(MAIN.u.uColor, mat.color);
+      gl.uniform1f(MAIN.u.uHasTex, mat.tex ? 1 : 0);
+      if (mat.tex) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, TEX[mat.tex]); }
+      gl.uniform1f(MAIN.u.uUnlit, mat.unlit ? 1 : 0);
+      gl.uniform1f(MAIN.u.uRim, mat.rim !== undefined ? mat.rim : 0.10);
+      gl.drawElements(gl.TRIANGLES, geo.count, gl.UNSIGNED_SHORT, 0);
+
+      if (n.mesh.outline > 0) {
+        gl.useProgram(OUTLINE.p);
+        bindAttrib(OUTLINE, geo);
+        gl.uniformMatrix4fv(OUTLINE.u.uWorld, false, world);
+        gl.uniformMatrix3fv(OUTLINE.u.uNM, false, nm);
+        gl.uniform1f(OUTLINE.u.uOutline, n.mesh.outline);
+        gl.uniform3fv(OUTLINE.u.uColor, n.mesh.oColor || DEFAULT_OUTLINE);
+        gl.cullFace(gl.FRONT); gl.depthMask(false);
+        gl.drawElements(gl.TRIANGLES, geo.count, gl.UNSIGNED_SHORT, 0);
+        gl.cullFace(gl.BACK); gl.depthMask(true);
+      }
+    }
+  }
+  for (let i = 0; i < n.children.length; i++) drawNode(n.children[i], world);
+}
+
+function drawBlob(x, z, radius, alpha, y) {
+  gl.useProgram(FLAT.p);
+  const geo = GEOS.disc;
+  gl.bindBuffer(gl.ARRAY_BUFFER, geo.posBuf);
+  gl.enableVertexAttribArray(FLAT.a.aPos);
+  gl.vertexAttribPointer(FLAT.a.aPos, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, geo.idxBuf);
+  const world = m4trs([x, y === undefined ? 0.106 : y, z], [0, 0, 0], [radius, 1, radius]);
+  gl.uniformMatrix4fv(FLAT.u.uWorld, false, world);
+  gl.uniform4f(FLAT.u.uColor, 0.22, 0.16, 0.16, alpha);
+  gl.disable(gl.CULL_FACE);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.depthMask(false);
+  gl.drawElements(gl.TRIANGLES, geo.count, gl.UNSIGNED_SHORT, 0);
+  gl.depthMask(true);
+  gl.disable(gl.BLEND);
+  gl.enable(gl.CULL_FACE);
+}
+
+function initRenderer() {
+  canvas = document.getElementById('stage');
+  gl = canvas.getContext('webgl', {
+    antialias: true, alpha: true, premultipliedAlpha: false, powerPreference: 'high-performance',
+  }) || canvas.getContext('experimental-webgl');
+  if (!gl) {
+    window.__noGL = true;
+    const f = document.getElementById('fallback');
+    if (f) f.hidden = false;
+    return;
+  }
+  MAIN = { p: makeProgram(VS_MAIN, FS_MAIN), u: null, a: null };
+  MAIN.u = ulocs(MAIN.p, ['uWorld', 'uVP', 'uNM', 'uColor', 'uTex', 'uHasTex', 'uUnlit', 'uLightDir', 'uCamPos', 'uRim']);
+  MAIN.a = alocs(MAIN.p, ['aPos', 'aNormal', 'aUV']);
+  OUTLINE = { p: makeProgram(VS_OUTLINE, FS_OUTLINE), u: null, a: null };
+  OUTLINE.u = ulocs(OUTLINE.p, ['uWorld', 'uVP', 'uNM', 'uOutline', 'uColor']);
+  OUTLINE.a = alocs(OUTLINE.p, ['aPos', 'aNormal', 'aUV']);
+  FLAT = { p: makeProgram(VS_FLAT, FS_FLAT), u: null, a: null };
+  FLAT.u = ulocs(FLAT.p, ['uWorld', 'uVP', 'uColor']);
+  FLAT.a = alocs(FLAT.p, ['aPos']);
+  POINT = { p: makeProgram(VS_POINT, FS_POINT), u: null, a: null };
+  POINT.u = ulocs(POINT.p, ['uVP', 'uScale', 'uTex']);
+  POINT.a = alocs(POINT.p, ['aPos', 'aColor', 'aSize', 'aAlpha']);
+
+  GEOS.sphere = uploadGeo(buildSphere(40, 28));
+  GEOS.sphereLo = uploadGeo(buildSphere(22, 14));
+  GEOS.sphereFlat = uploadGeo(flattenGeometry(buildSphere(20, 14)));
+  GEOS.torusRing = uploadGeo(buildTorus(1, 0.19, 44, 12));
+  GEOS.torusBand = uploadGeo(buildTorus(1, 0.05, 48, 10));
+  GEOS.torusChain = uploadGeo(buildTorus(1, 0.045, 36, 8));
+  GEOS.arch = uploadGeo(buildTorus(1, 0.064, 40, 10, 0, Math.PI));
+  GEOS.cylinder = uploadGeo(buildCylinder(1, 1, 1, 32));
+  GEOS.cone = uploadGeo(buildCylinder(1, 0.04, 1, 32));
+  GEOS.box = uploadGeo(buildBox(1, 1, 1));
+  GEOS.billboard = uploadGeo(buildBillboard());
+  GEOS.billboardDisc = uploadGeo(buildDisc(48, 'front'));
+  GEOS.ground = uploadGeo(buildGround());
+  GEOS.disc = uploadGeo(buildDisc(48, 'up'));
+
+  paintTextures();
+  window.__glInfo = gl.getParameter(gl.VERSION);
+}
+initRenderer();
+
+</script>
+<script>
+'use strict';
+/* ============================================================
+   两个 3D 小人与舞台
+   图一：厚实、宽脸、络腮胡、深色背心
+   图二：清瘦、蓬松黑发、黑框眼镜、条纹星星T恤、蓝白玫瑰
+   ============================================================ */
+
+let SCENE = null, DANCER_A = null, DANCER_B = null, DISCO_BALL = null, BOUQUET = null;
+
+if (!window.__noGL) {
+
+  MATS = {
+    skinA: { color: hx('#ebb489'), rim: 0.09 },
+    skinANose: { color: hx('#dda077'), rim: 0.06 },
+    hairA: { color: hx('#2c1c12'), rim: 0.16 },
+    beardA: { color: hx('#2a1a10'), rim: 0.14 },
+    browA: { color: hx('#2a1a11'), rim: 0.06 },
+    eye: { color: hx('#17100c'), rim: 0.02 },
+    glint: { color: hx('#ffffff'), unlit: true },
+    tank: { color: hx('#31555c'), rim: 0.12 },
+    pantsA: { color: hx('#2e3540'), rim: 0.10 },
+    shoeA: { color: hx('#f2ece2'), rim: 0.06 },
+    sole: { color: hx('#c8b49b'), rim: 0.04 },
+    lipsA: { color: hx('#7c4a3a'), rim: 0.03 },
+    chainA: { color: hx('#c9a26b'), rim: 0.28 },
+
+    skinB: { color: hx('#f4d6c1'), rim: 0.09 },
+    skinBNose: { color: hx('#eac2ab'), rim: 0.06 },
+    hairB: { color: hx('#1c1613'), rim: 0.18 },
+    browB: { color: hx('#2a1e18'), rim: 0.05 },
+    shirt: { color: [1, 1, 1], tex: 'shirt', rim: 0.08 },
+    collarB: { color: hx('#cdc5b8'), rim: 0.06 },
+    pantsB: { color: hx('#b4c4d4'), rim: 0.09 },
+    shoeB: { color: hx('#f5f2ec'), rim: 0.06 },
+    soleB: { color: hx('#ddd5c8'), rim: 0.04 },
+    glasses: { color: hx('#1b1614'), rim: 0.20 },
+    lipsB: { color: hx('#c07a70'), rim: 0.03 },
+    blushB: { color: hx('#f1c1b0'), rim: 0.02 },
+    chainB: { color: hx('#c6ccd6'), rim: 0.30 },
+    pendantB: { color: hx('#e6ebf1'), rim: 0.30 },
+
+    whiteRose: { color: hx('#fbf8f2'), rim: 0.10 },
+    blueRose1: { color: hx('#a9c8ea'), rim: 0.10 },
+    blueRose2: { color: hx('#7ea9d9'), rim: 0.10 },
+    leaf: { color: hx('#7ea98c'), rim: 0.08 },
+    wrap: { color: hx('#fdf9f2'), rim: 0.08 },
+    ribbon: { color: hx('#bcd9e8'), rim: 0.10 },
+    pedestal: { color: hx('#f3e8d9'), rim: 0.08 },
+
+    floor: { color: [1, 1, 1], tex: 'floor', rim: 0.0 },
+    wall: { color: [1, 1, 1], tex: 'wall', rim: 0.0 },
+    stage: { color: [1, 1, 1], tex: 'stage', rim: 0.02 },
+    stageSide: { color: hx('#f7efe3'), rim: 0.06 },
+    doorBlue: { color: hx('#8cc3d3'), rim: 0.10 },
+    doorGlass: { color: hx('#c3e2ec'), rim: 0.05 },
+    frameWhite: { color: hx('#fbf7f0'), rim: 0.05 },
+    artPeach: { color: hx('#f7d2ba'), rim: 0.04 },
+    artBlue: { color: hx('#b9dbe6'), rim: 0.04 },
+    bulb: { color: hx('#ffe7b4'), unlit: true },
+    metal: { color: hx('#c8d1dc'), rim: 0.45 },
+    wire: { color: hx('#8a8378'), rim: 0.04 },
+  };
+
+  SCENE = node(null, 0, 0, 0);
+
+  /* ---------------- 背景：墙 / 地板 / 圆台 ---------------- */
+  addPart(SCENE, 'billboard', 'wall', 0, 2.0, -3.05, 18, 7.6, 1, { outline: 0 });
+  addPart(SCENE, 'ground', 'floor', 0, 0, 0.5, 16, 1, 14, { outline: 0 });
+  addPart(SCENE, 'cylinder', 'stageSide', 0, 0.05, 0, 2.62, 0.10, 2.62, { outline: 0.008 });
+  addPart(SCENE, 'disc', 'stage', 0, 0.101, 0, 2.60, 1, 2.60, { outline: 0 });
+
+  /* ---------------- 蓝框拱门 + 白格窗 ---------------- */
+  const door = node(SCENE, 0, 0.1, -2.94);
+  addPart(door, 'box', 'doorGlass', 0, 0.98, 0, 1.80, 1.95, 0.04, { outline: 0 });
+  addPart(door, 'billboardDisc', 'doorGlass', 0, 2.0, 0.02, 0.90, 0.90, 1, { outline: 0 });
+  addPart(door, 'box', 'doorBlue', -1.0, 1.0, 0, 0.13, 2.0, 0.12, { outline: 0.010 });
+  addPart(door, 'box', 'doorBlue', 1.0, 1.0, 0, 0.13, 2.0, 0.12, { outline: 0.010 });
+  addPart(door, 'arch', 'doorBlue', 0, 2.0, 0, 1.0, 1.0, 1.0, { outline: 0.010 });
+  // mullions
+  addPart(door, 'box', 'frameWhite', 0, 0.98, 0.045, 0.045, 1.85, 0.07, { outline: 0 });
+  addPart(door, 'box', 'frameWhite', 0, 0.78, 0.045, 1.78, 0.045, 0.07, { outline: 0 });
+  addPart(door, 'box', 'frameWhite', 0, 1.42, 0.045, 1.78, 0.045, 0.07, { outline: 0 });
+  addPart(door, 'box', 'doorBlue', 0, 2.0, 0.02, 2.0, 0.10, 0.12, { outline: 0.008 });
+  // garland bulbs on the arch
+  for (let i = 0; i < 9; i++) {
+    const a = 0.18 + (i / 8) * (Math.PI - 0.36);
+    addPart(door, 'sphereLo', 'bulb', Math.cos(a) * 1.09, 2.0 + Math.sin(a) * 1.09, 0.10, 0.055, 0.055, 0.055, { outline: 0 });
+  }
+
+  /* ---------------- 墙上两幅小画 ---------------- */
+  for (const side of [-1, 1]) {
+    addPart(SCENE, 'box', 'frameWhite', side * 2.55, 1.9, -2.99, 0.98, 1.28, 0.08, { outline: 0.006 });
+    addPart(SCENE, 'box', side < 0 ? 'artPeach' : 'artBlue', side * 2.55, 1.9, -2.95, 0.74, 1.04, 0.05, { outline: 0 });
+  }
+
+  /* ---------------- 迪斯科球 ---------------- */
+  DISCO_BALL = node(SCENE, 0, 3.62, -0.55);
+  addPart(DISCO_BALL, 'sphereFlat', 'metal', 0, 0, 0, 0.26, 0.26, 0.26, { outline: 0.008, oColor: [0.25, 0.23, 0.22] });
+  addPart(SCENE, 'cylinder', 'wire', 0, 5.25, -0.55, 0.006, 2.9, 0.006, { outline: 0 });
+
+  /* ---------------- 蓝白玫瑰花束 + 小圆台 ---------------- */
+  BOUQUET = node(SCENE, 1.78, 0.1, -1.0);
+  addPart(BOUQUET, 'cylinder', 'pedestal', 0, 0.36, 0, 0.17, 0.72, 0.17, { outline: 0.009 });
+  addPart(BOUQUET, 'cone', 'wrap', 0, 1.085, 0, 0.44, 0.67, 0.44, { outline: 0.008 });
+  {
+    const rnd = mulberry32(31);
+    const N = 32;
+    for (let i = 0; i < N; i++) {
+      const y0 = 1 - 2 * (i + 0.5) / N;
+      if (y0 < -0.62) continue;
+      const rr = Math.sqrt(Math.max(0, 1 - y0 * y0));
+      const ang = i * 2.399963 + 0.4;
+      const mat = i % 3 === 0 ? 'whiteRose' : (i % 3 === 1 ? 'blueRose1' : 'blueRose2');
+      const r = 0.085 + rnd() * 0.03;
+      addPart(BOUQUET, 'sphereLo', mat,
+        Math.cos(ang) * rr * 0.40, 1.56 + y0 * 0.29, Math.sin(ang) * rr * 0.40,
+        r, r * 0.92, r, { outline: 0.006, oColor: [0.28, 0.30, 0.36] });
+    }
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * TAU + 0.3;
+      addPart(BOUQUET, 'sphereLo', 'leaf', Math.cos(a) * 0.43, 1.45 + (i % 2) * 0.05, Math.sin(a) * 0.43,
+        0.15, 0.05, 0.08, { rot: [0.2, a, 0.5], outline: 0 });
+    }
+    addPart(BOUQUET, 'torusBand', 'ribbon', 0, 1.46, 0, 0.40, 0.40, 0.40, { rot: [Math.PI / 2, 0, 0], outline: 0 });
+    addPart(BOUQUET, 'sphereLo', 'ribbon', -0.12, 1.46, 0.38, 0.14, 0.075, 0.05, { rot: [0, 0, 0.4], outline: 0 });
+    addPart(BOUQUET, 'sphereLo', 'ribbon', 0.12, 1.46, 0.38, 0.14, 0.075, 0.05, { rot: [0, 0, -0.4], outline: 0 });
+    addPart(BOUQUET, 'sphereLo', 'ribbon', 0, 1.46, 0.39, 0.055, 0.055, 0.045, { outline: 0 });
+  }
+
+  /* ============================================================
+     图一的小人 —— 厚实、宽脸、络腮胡
+     ============================================================ */
+  DANCER_A = (() => {
+    const root = node(SCENE, -0.72, 0.10, 0.12);
+    root.scale = [0.95, 0.95, 0.95];
+    const baseRotY = 0.16;
+    root.rot[1] = baseRotY;
+
+    const hips = node(root, 0, 0.86, 0);
+    addPart(hips, 'sphere', 'pantsA', 0, 0.02, 0, 0.36, 0.18, 0.26, { outline: 0.012 });
+
+    function leg(side) {
+      const l = node(hips, 0.18 * side, 0, 0);
+      addPart(l, 'sphere', 'pantsA', 0, -0.20, 0, 0.16, 0.225, 0.17, { outline: 0.012 });
+      const k = node(l, 0, -0.40, 0);
+      addPart(k, 'sphere', 'pantsA', 0, -0.185, 0, 0.125, 0.21, 0.135, { outline: 0.012 });
+      const f = node(k, 0, -0.38, 0);
+      addPart(f, 'sphere', 'shoeA', 0, -0.015, 0.06, 0.14, 0.075, 0.21, { outline: 0.011 });
+      addPart(f, 'box', 'sole', 0, -0.072, 0.055, 0.21, 0.032, 0.34, { outline: 0 });
+      return { l, k, f };
+    }
+    const legL = leg(1), legR = leg(-1);
+
+    const torso = node(hips, 0, 0.05, 0);
+    addPart(torso, 'sphere', 'tank', 0, 0.20, 0, 0.42, 0.31, 0.32, { outline: 0.013 });
+    addPart(torso, 'sphere', 'tank', 0, 0.36, 0, 0.44, 0.24, 0.29, { outline: 0.012 });
+    addPart(torso, 'sphere', 'skinA', 0, 0.585, 0.05, 0.22, 0.10, 0.17, { outline: 0.010 });
+    addPart(torso, 'cylinder', 'skinA', 0, 0.60, 0, 0.135, 0.28, 0.135, { outline: 0.009 });
+
+    // necklace：一串小珠子挂在胸前
+    for (let i = 0; i < 7; i++) {
+      const tt = i / 6;
+      const ox = 0.10 * (1 - tt), oy = 0.55 - 0.11 * tt, oz = 0.19 + 0.10 * tt;
+      addPart(torso, 'sphereLo', 'chainA', -ox, oy, oz, 0.011, 0.011, 0.011, { outline: 0 });
+      addPart(torso, 'sphereLo', 'chainA', ox, oy, oz, 0.011, 0.011, 0.011, { outline: 0 });
+    }
+    addPart(torso, 'sphereLo', 'chainA', 0, 0.425, 0.292, 0.026, 0.04, 0.02, { outline: 0 });
+
+    // arms
+    function arm(side) {
+      const sh = node(torso, 0.44 * side, 0.46, 0);
+      addPart(sh, 'sphere', 'skinA', 0, 0, 0, 0.155, 0.155, 0.155, { outline: 0.012 });
+      addPart(sh, 'sphere', 'skinA', 0, -0.17, 0, 0.135, 0.22, 0.14, { outline: 0.012 });
+      const el = node(sh, 0, -0.34, 0);
+      addPart(el, 'sphere', 'skinA', 0, -0.16, 0, 0.115, 0.22, 0.12, { outline: 0.012 });
+      addPart(el, 'sphere', 'skinA', 0, -0.40, 0, 0.10, 0.13, 0.085, { outline: 0.011 });
+      return { sh, el };
+    }
+    const armL = arm(1), armR = arm(-1);
+
+    // head
+    const head = node(torso, 0, 0.86, 0.02);
+    addPart(head, 'sphere', 'skinA', 0, 0, 0, 0.285, 0.29, 0.27, { outline: 0.013 });
+    addPart(head, 'sphere', 'skinA', -0.145, -0.06, 0.155, 0.085, 0.08, 0.085, { outline: 0 });
+    addPart(head, 'sphere', 'skinA', 0.145, -0.06, 0.155, 0.085, 0.08, 0.085, { outline: 0 });
+    addPart(head, 'sphere', 'skinA', -0.29, -0.005, 0, 0.048, 0.095, 0.06, { outline: 0.009 });
+    addPart(head, 'sphere', 'skinA', 0.29, -0.005, 0, 0.048, 0.095, 0.06, { outline: 0.009 });
+    // eyes + glints
+    addPart(head, 'sphereLo', 'eye', -0.095, 0.02, 0.243, 0.042, 0.024, 0.02, { outline: 0 });
+    addPart(head, 'sphereLo', 'eye', 0.095, 0.02, 0.243, 0.042, 0.024, 0.02, { outline: 0 });
+    addPart(head, 'sphereLo', 'glint', -0.08, 0.03, 0.262, 0.009, 0.009, 0.006, { outline: 0 });
+    addPart(head, 'sphereLo', 'glint', 0.11, 0.03, 0.262, 0.009, 0.009, 0.006, { outline: 0 });
+    // thick brows
+    addPart(head, 'sphereLo', 'browA', -0.10, 0.12, 0.242, 0.09, 0.026, 0.024, { rot: [0, 0, -0.14], outline: 0 });
+    addPart(head, 'sphereLo', 'browA', 0.10, 0.12, 0.242, 0.09, 0.026, 0.024, { rot: [0, 0, 0.14], outline: 0 });
+    // nose / mouth
+    addPart(head, 'sphereLo', 'skinANose', 0, -0.05, 0.275, 0.06, 0.05, 0.065, { outline: 0 });
+    addPart(head, 'sphereLo', 'lipsA', 0, -0.132, 0.26, 0.056, 0.019, 0.02, { outline: 0 });
+    // mustache
+    addPart(head, 'sphereLo', 'beardA', -0.06, -0.09, 0.262, 0.08, 0.03, 0.04, { rot: [0, 0, 0.22], outline: 0 });
+    addPart(head, 'sphereLo', 'beardA', 0.06, -0.09, 0.262, 0.08, 0.03, 0.04, { rot: [0, 0, -0.22], outline: 0 });
+    // beard
+    addPart(head, 'sphere', 'beardA', -0.19, -0.14, 0.125, 0.115, 0.155, 0.11, { outline: 0.011 });
+    addPart(head, 'sphere', 'beardA', 0.19, -0.14, 0.125, 0.115, 0.155, 0.11, { outline: 0.011 });
+    addPart(head, 'sphere', 'beardA', 0, -0.23, 0.16, 0.17, 0.135, 0.125, { outline: 0.011 });
+    addPart(head, 'sphere', 'beardA', -0.08, -0.24, 0.205, 0.08, 0.10, 0.07, { outline: 0.009 });
+    addPart(head, 'sphere', 'beardA', 0.08, -0.24, 0.205, 0.08, 0.10, 0.07, { outline: 0.009 });
+    addPart(head, 'sphere', 'beardA', 0, -0.31, 0.13, 0.085, 0.11, 0.075, { outline: 0.010 });
+    addPart(head, 'sphereLo', 'beardA', 0, -0.175, 0.255, 0.034, 0.05, 0.022, { outline: 0 });
+    // hair
+    addPart(head, 'sphere', 'hairA', 0, 0.20, -0.06, 0.29, 0.14, 0.24, { outline: 0.012 });
+    addPart(head, 'sphere', 'hairA', 0, 0.05, -0.14, 0.27, 0.20, 0.17, { outline: 0.012 });
+    addPart(head, 'sphere', 'hairA', 0, 0.205, 0.08, 0.23, 0.07, 0.16, { outline: 0.010 });
+    addPart(head, 'sphere', 'hairA', -0.255, 0.03, 0.02, 0.035, 0.11, 0.085, { outline: 0.008 });
+    addPart(head, 'sphere', 'hairA', 0.255, 0.03, 0.02, 0.035, 0.11, 0.085, { outline: 0.008 });
+
+    return { root, hips, torso, head, armL, armR, legL, legR, baseRotY, baseX: -0.72, baseZ: 0.12 };
+  })();
+
+  /* ============================================================
+     图二的小人 —— 清瘦、蓬松黑发、黑框眼镜、条纹T恤
+     ============================================================ */
+  DANCER_B = (() => {
+    const root = node(SCENE, 0.72, 0.10, 0.12);
+    root.scale = [0.93, 0.93, 0.93];
+    const baseRotY = -0.16;
+    root.rot[1] = baseRotY;
+
+    const hips = node(root, 0, 0.79, 0);
+    addPart(hips, 'sphere', 'pantsB', 0, 0.01, 0, 0.21, 0.14, 0.165, { outline: 0.011 });
+
+    function leg(side) {
+      const l = node(hips, 0.105 * side, 0, 0);
+      addPart(l, 'sphere', 'pantsB', 0, -0.18, 0, 0.095, 0.20, 0.10, { outline: 0.011 });
+      const k = node(l, 0, -0.36, 0);
+      addPart(k, 'sphere', 'pantsB', 0, -0.17, 0, 0.082, 0.19, 0.09, { outline: 0.010 });
+      const f = node(k, 0, -0.34, 0);
+      addPart(f, 'sphere', 'shoeB', 0, -0.015, 0.055, 0.092, 0.062, 0.16, { outline: 0.010 });
+      addPart(f, 'box', 'soleB', 0, -0.063, 0.05, 0.14, 0.026, 0.25, { outline: 0 });
+      return { l, k, f };
+    }
+    const legL = leg(1), legR = leg(-1);
+
+    const torso = node(hips, 0, 0.05, 0);
+    addPart(torso, 'sphere', 'shirt', 0, 0.12, 0, 0.245, 0.16, 0.17, { outline: 0.011 });
+    addPart(torso, 'sphere', 'shirt', 0, 0.255, 0, 0.265, 0.25, 0.17, { outline: 0.011 });
+    addPart(torso, 'cylinder', 'skinB', 0, 0.50, 0, 0.065, 0.22, 0.065, { outline: 0.008 });
+    addPart(torso, 'sphere', 'skinB', 0, 0.47, 0.05, 0.082, 0.072, 0.095, { outline: 0 });
+    addPart(torso, 'torusBand', 'collarB', 0, 0.515, 0, 0.09, 0.09, 0.09, { rot: [Math.PI / 2, 0, 0], outline: 0 });
+
+    // silver necklace：细珠链 + 小吊坠
+    for (let i = 0; i < 8; i++) {
+      const tt = i / 7;
+      const ox = 0.085 * (1 - tt), oy = 0.50 - 0.14 * tt, oz = 0.105 + 0.065 * tt + 0.02 * Math.sin(Math.PI * tt);
+      addPart(torso, 'sphereLo', 'chainB', -ox, oy, oz, 0.0075, 0.0075, 0.0075, { outline: 0 });
+      addPart(torso, 'sphereLo', 'chainB', ox, oy, oz, 0.0075, 0.0075, 0.0075, { outline: 0 });
+    }
+    addPart(torso, 'sphereLo', 'pendantB', 0, 0.35, 0.185, 0.022, 0.032, 0.012, { outline: 0 });
+
+    function arm(side) {
+      const sh = node(torso, 0.295 * side, 0.38, 0);
+      addPart(sh, 'sphere', 'skinB', 0, 0, 0, 0.095, 0.095, 0.095, { outline: 0.010 });
+      addPart(sh, 'sphere', 'shirt', 0, -0.055, 0, 0.102, 0.105, 0.108, { outline: 0.009 });
+      addPart(sh, 'sphere', 'skinB', 0, -0.16, 0, 0.078, 0.165, 0.082, { outline: 0.010 });
+      const el = node(sh, 0, -0.28, 0);
+      addPart(el, 'sphere', 'skinB', 0, -0.13, 0, 0.068, 0.155, 0.072, { outline: 0.010 });
+      addPart(el, 'sphere', 'skinB', 0, -0.33, 0, 0.068, 0.088, 0.06, { outline: 0.009 });
+      return { sh, el };
+    }
+    const armL = arm(1), armR = arm(-1);
+
+    // head
+    const head = node(torso, 0, 0.74, 0.02);
+    addPart(head, 'sphere', 'skinB', 0, 0, 0, 0.205, 0.23, 0.20, { outline: 0.012 });
+    addPart(head, 'sphere', 'skinB', -0.2, 0, 0, 0.03, 0.06, 0.04, { outline: 0.008 });
+    addPart(head, 'sphere', 'skinB', 0.2, 0, 0, 0.03, 0.06, 0.04, { outline: 0.008 });
+    // eyes
+    addPart(head, 'sphereLo', 'eye', -0.075, 0.0, 0.185, 0.028, 0.034, 0.016, { outline: 0 });
+    addPart(head, 'sphereLo', 'eye', 0.075, 0.0, 0.185, 0.028, 0.034, 0.016, { outline: 0 });
+    addPart(head, 'sphereLo', 'glint', -0.066, 0.012, 0.198, 0.007, 0.008, 0.005, { outline: 0 });
+    addPart(head, 'sphereLo', 'glint', 0.084, 0.012, 0.198, 0.007, 0.008, 0.005, { outline: 0 });
+    // brows
+    addPart(head, 'sphereLo', 'browB', -0.075, 0.075, 0.176, 0.055, 0.013, 0.012, { rot: [0, 0, -0.08], outline: 0 });
+    addPart(head, 'sphereLo', 'browB', 0.075, 0.075, 0.176, 0.055, 0.013, 0.012, { rot: [0, 0, 0.08], outline: 0 });
+    // nose / mouth / blush
+    addPart(head, 'sphereLo', 'skinBNose', 0, -0.03, 0.198, 0.03, 0.034, 0.043, { outline: 0 });
+    addPart(head, 'sphereLo', 'lipsB', 0, -0.095, 0.182, 0.048, 0.018, 0.018, { outline: 0 });
+    addPart(head, 'sphereLo', 'blushB', -0.115, -0.06, 0.152, 0.048, 0.025, 0.014, { outline: 0 });
+    addPart(head, 'sphereLo', 'blushB', 0.115, -0.06, 0.152, 0.048, 0.025, 0.014, { outline: 0 });
+    // glasses
+    addPart(head, 'torusRing', 'glasses', -0.078, 0, 0.202, 0.058, 0.058, 0.058, { outline: 0 });
+    addPart(head, 'torusRing', 'glasses', 0.078, 0, 0.202, 0.058, 0.058, 0.058, { outline: 0 });
+    addPart(head, 'box', 'glasses', 0, 0.012, 0.206, 0.042, 0.012, 0.014, { outline: 0 });
+    addPart(head, 'box', 'glasses', -0.152, 0.012, 0.105, 0.012, 0.012, 0.19, { outline: 0 });
+    addPart(head, 'box', 'glasses', 0.152, 0.012, 0.105, 0.012, 0.012, 0.19, { outline: 0 });
+    addPart(head, 'sphereLo', 'glint', -0.094, 0.028, 0.214, 0.012, 0.008, 0.006, { outline: 0 });
+    addPart(head, 'sphereLo', 'glint', 0.062, 0.028, 0.214, 0.009, 0.006, 0.005, { outline: 0 });
+    // fluffy black hair
+    addPart(head, 'sphere', 'hairB', 0, 0.145, -0.01, 0.222, 0.13, 0.212, { outline: 0.012 });
+    addPart(head, 'sphere', 'hairB', 0, 0.065, -0.115, 0.205, 0.165, 0.14, { outline: 0.011 });
+    addPart(head, 'sphere', 'hairB', -0.075, 0.245, -0.005, 0.092, 0.09, 0.10, { outline: 0.009 });
+    addPart(head, 'sphere', 'hairB', 0.065, 0.255, -0.03, 0.088, 0.088, 0.095, { outline: 0.009 });
+    addPart(head, 'sphere', 'hairB', 0, 0.255, -0.065, 0.078, 0.078, 0.09, { outline: 0.009 });
+    addPart(head, 'sphere', 'hairB', -0.195, 0.095, 0.01, 0.065, 0.11, 0.13, { outline: 0.010 });
+    addPart(head, 'sphere', 'hairB', 0.195, 0.095, 0.01, 0.065, 0.11, 0.13, { outline: 0.010 });
+    addPart(head, 'sphere', 'hairB', -0.16, 0.135, 0.125, 0.078, 0.085, 0.08, { outline: 0.009 });
+    addPart(head, 'sphere', 'hairB', -0.08, 0.14, 0.155, 0.088, 0.092, 0.085, { outline: 0.009 });
+    addPart(head, 'sphere', 'hairB', 0, 0.145, 0.165, 0.088, 0.092, 0.085, { outline: 0.009 });
+    addPart(head, 'sphere', 'hairB', 0.08, 0.135, 0.15, 0.084, 0.09, 0.085, { outline: 0.009 });
+    addPart(head, 'sphere', 'hairB', 0.16, 0.14, 0.12, 0.074, 0.08, 0.08, { outline: 0.009 });
+    addPart(head, 'sphere', 'hairB', -0.115, 0.19, 0.085, 0.08, 0.08, 0.085, { outline: 0.009 });
+    addPart(head, 'sphere', 'hairB', 0.115, 0.195, 0.08, 0.08, 0.08, 0.085, { outline: 0.009 });
+
+    return { root, hips, torso, head, armL, armR, legL, legR, baseRotY, baseX: 0.72, baseZ: 0.12 };
+  })();
+}
+
+</script>
+<script>
+'use strict';
+/* ============================================================
+   编排 / 相机 / 粒子 / 音乐 / 界面
+   ============================================================ */
+
+if (!window.__noGL) {
+
+  /* ---------------- 姿势通道 ---------------- */
+  const POSE_KEYS = [
+    'rootX', 'rootY', 'rootZ', 'rootRotX', 'rootRotY', 'rootRotZ',
+    'hipsRotX', 'hipsRotY', 'hipsRotZ', 'torsoRotX', 'torsoRotY', 'torsoRotZ',
+    'headRotX', 'headRotY', 'headRotZ',
+    'armLOut', 'armLFwd', 'armLElbow', 'armROut', 'armRFwd', 'armRElbow',
+    'legLOut', 'legLFwd', 'legLKnee', 'legROut', 'legRFwd', 'legRKnee',
+  ];
+  const BPM = 120, LOOP = 32; // 32 拍 = 4 个 8 拍段落 = 16 秒
+
+  function mixPose(a, b, t) {
+    const o = {};
+    for (const k of POSE_KEYS) o[k] = lerp(a[k] || 0, b[k] || 0, t);
+    return o;
+  }
+  function fullPose(o) {
+    const r = {};
+    for (const k of POSE_KEYS) r[k] = o[k] || 0;
+    return r;
+  }
+
+  function poseGroove(p, s) {
+    const drop = 0.5 + 0.5 * Math.cos(TAU * p);
+    const sway = Math.sin(Math.PI * p / 2);
+    const step = Math.sin(Math.PI * p);
+    return {
+      rootX: 0.085 * sway * s.sway,
+      rootY: 0.045 * s.bounce * (1 - drop),
+      rootRotZ: -0.05 * sway,
+      hipsRotZ: -0.07 * sway, hipsRotY: 0.06 * sway,
+      torsoRotZ: 0.12 * sway, torsoRotY: 0.10 * sway,
+      headRotZ: -0.08 * sway, headRotX: 0.04 + 0.05 * drop, headRotY: 0.10 * sway,
+      armLOut: 0.38 + 0.28 * sway, armLFwd: 0.22 + 0.16 * step,
+      armLElbow: 0.95 + 0.28 * Math.max(0, step),
+      armROut: 0.38 - 0.28 * sway, armRFwd: 0.22 - 0.16 * step,
+      armRElbow: 0.95 + 0.28 * Math.max(0, -step),
+      legLOut: 0.10, legROut: 0.10,
+      legLFwd: 0.10 * Math.max(0, step) * s.leg,
+      legRFwd: 0.10 * Math.max(0, -step) * s.leg,
+      legLKnee: 0.22 + 0.25 * drop, legRKnee: 0.22 + 0.25 * drop,
+    };
+  }
+
+  function posePointSide(p, s, side) {
+    const drop = 0.5 + 0.5 * Math.cos(TAU * p);
+    const sway = Math.sin(Math.PI * p / 2);
+    const o = {
+      rootX: 0.04 * sway + 0.055 * side,
+      rootY: 0.035 * s.bounce * (1 - drop),
+      rootRotZ: -0.055 * side,
+      hipsRotY: -0.08 * side, hipsRotZ: 0.07 * side,
+      torsoRotY: 0.10 * side, torsoRotZ: -0.09 * side,
+      headRotY: 0.22 * side, headRotZ: -0.06 * side, headRotX: 0.02 + 0.04 * drop,
+      legLOut: 0.13, legROut: 0.13,
+      legLKnee: 0.20 + 0.22 * drop, legRKnee: 0.20 + 0.22 * drop,
+    };
+    const up = { out: 2.35, fwd: 0.10, elbow: 0.08 + 0.06 * drop };
+    const hip = { out: 0.62, fwd: -0.10, elbow: 1.40 };
+    if (side > 0) {
+      o.armLOut = up.out; o.armLFwd = up.fwd; o.armLElbow = up.elbow;
+      o.armROut = hip.out; o.armRFwd = hip.fwd; o.armRElbow = hip.elbow;
+    } else {
+      o.armROut = up.out; o.armRFwd = up.fwd; o.armRElbow = up.elbow;
+      o.armLOut = hip.out; o.armLFwd = hip.fwd; o.armLElbow = hip.elbow;
+    }
+    return o;
+  }
+  function posePoint(p, s) {
+    const w = smoothstep(3.3, 4.3, p);
+    return mixPose(posePointSide(p, s, -1), posePointSide(p, s, 1), w);
+  }
+
+  function poseRaise(p, s) {
+    const drop = 0.5 + 0.5 * Math.cos(TAU * p);
+    const sway = Math.sin(Math.PI * p / 2);
+    // 双手举高、跟着拍子把气氛顶起来；两个人肩并肩在同一拍上摇摆
+    return {
+      rootX: 0.075 * sway,
+      rootY: 0.045 * s.bounce * (1 - drop),
+      rootRotY: 0,
+      rootRotZ: 0.03 * sway,
+      torsoRotZ: 0.08 * sway, torsoRotY: 0.06 * sway, torsoRotX: -0.03,
+      headRotX: -0.07 + 0.05 * drop, headRotZ: -0.06 * sway,
+      armLOut: 2.36 + 0.20 * drop + 0.10 * sway, armROut: 2.36 + 0.20 * drop - 0.10 * sway,
+      armLFwd: 0.12, armRFwd: 0.12,
+      armLElbow: 0.48 - 0.34 * drop, armRElbow: 0.48 - 0.34 * drop,
+      legLOut: 0.12, legROut: 0.12,
+      legLKnee: 0.18 + 0.20 * drop, legRKnee: 0.18 + 0.20 * drop,
+    };
+  }
+
+  function poseFinaleUp(p, s) {
+    const drop = 0.5 + 0.5 * Math.cos(TAU * p);
+    const sway = Math.sin(Math.PI * p / 2);
+    return {
+      rootX: 0.06 * sway, rootY: 0.05 * s.bounce * (1 - drop),
+      rootRotZ: -0.04 * sway,
+      torsoRotZ: 0.08 * sway, torsoRotY: 0.06 * sway,
+      headRotZ: -0.08 * sway, headRotX: -0.06,
+      armLOut: 2.45 + 0.10 * sway, armROut: 2.45 - 0.10 * sway,
+      armLFwd: 0.10, armRFwd: 0.10, armLElbow: 0.20, armRElbow: 0.20,
+      legLOut: 0.14, legROut: 0.14,
+      legLKnee: 0.18 + 0.20 * drop, legRKnee: 0.18 + 0.20 * drop,
+    };
+  }
+  function poseFinalePose(p, s) {
+    const q = Math.max(0, p - 4);
+    const jump = Math.max(0, Math.sin(Math.PI * q / 2));
+    // 先跳两下，再落在一个定格姿势上
+    const landing = smoothstep(1.8, 2.5, q);
+    let o;
+    if (s.big) {
+      // 图一：一只手举高指向天空，另一只手叉腰
+      o = {
+        rootX: 0.055, rootY: 0.15 * s.jump * jump, rootRotZ: -0.055,
+        hipsRotZ: 0.075, hipsRotY: -0.08,
+        torsoRotZ: -0.09, torsoRotY: 0.10,
+        headRotY: 0.22, headRotZ: -0.06, headRotX: -0.04,
+        armLOut: 2.50, armLFwd: 0.10, armLElbow: 0.08,
+        armROut: 0.62, armRFwd: -0.10, armRElbow: 1.42,
+        legLOut: 0.13, legROut: 0.13, legLKnee: 0.22, legRKnee: 0.22,
+      };
+    } else {
+      // 图二：双手张开高举，歪头，一条腿微微抬起
+      o = {
+        rootX: -0.03, rootY: 0.15 * s.jump * jump, rootRotZ: 0.045,
+        torsoRotZ: 0.07, torsoRotY: -0.06,
+        headRotZ: -0.14, headRotX: -0.06, headRotY: -0.10,
+        armLOut: 2.50, armLFwd: 0.10, armLElbow: 0.14,
+        armROut: 2.28, armRFwd: 0.10, armRElbow: 0.22,
+        legLOut: 0.20, legROut: 0.12, legLKnee: 0.42, legRKnee: 0.18,
+      };
+    }
+    const air = {
+      rootX: 0, rootY: 0.15 * s.jump * jump, rootRotZ: 0,
+      torsoRotZ: 0, headRotX: -0.09, headRotZ: 0,
+      armLOut: 2.42, armROut: 2.42, armLFwd: 0.10, armRFwd: 0.10,
+      armLElbow: 0.16, armRElbow: 0.16,
+      legLOut: 0.18, legROut: 0.18, legLFwd: 0.10 * jump, legRFwd: 0.10 * jump,
+      legLKnee: 0.15 + 0.35 * (1 - jump), legRKnee: 0.15 + 0.35 * (1 - jump),
+    };
+    return mixPose(air, o, landing);
+  }
+  function poseFinale(p, s) {
+    const w = smoothstep(3.4, 4.3, p);
+    return mixPose(poseFinaleUp(p, s), poseFinalePose(Math.max(4, p), s), w);
+  }
+
+  const PHASES = [poseGroove, posePoint, poseRaise, poseFinale];
+  function choreo(beat, s) {
+    const b = ((beat % LOOP) + LOOP) % LOOP;
+    const ph = Math.min(3, Math.floor(b / 8));
+    const p = b - ph * 8;
+    const fn = PHASES[ph];
+    const curr = fullPose(fn(p, s));
+    if (p < 0.8) {
+      const prev = fullPose(PHASES[(ph + 3) % 4](8, s));
+      return mixPose(prev, curr, smoothstep(0, 0.8, p));
+    }
+    return curr;
+  }
+
+  const STYLE_A = { bounce: 1.18, leg: 1.0, inward: 1, jump: 1.02, sway: 1.0, big: true };
+  const STYLE_B = { bounce: 0.82, leg: 0.9, inward: -1, jump: 1.18, sway: 1.0, big: false };
+
+  function applyPose(d, pose) {
+    d.root.pos[0] = d.baseX + pose.rootX;
+    d.root.pos[1] = 0.10 + pose.rootY;
+    d.root.pos[2] = d.baseZ + pose.rootZ;
+    d.root.rot[0] = pose.rootRotX;
+    d.root.rot[1] = d.baseRotY + pose.rootRotY;
+    d.root.rot[2] = pose.rootRotZ;
+    d.hips.rot[0] = pose.hipsRotX; d.hips.rot[1] = pose.hipsRotY; d.hips.rot[2] = pose.hipsRotZ;
+    d.torso.rot[0] = pose.torsoRotX; d.torso.rot[1] = pose.torsoRotY; d.torso.rot[2] = pose.torsoRotZ;
+    d.head.rot[0] = pose.headRotX; d.head.rot[1] = pose.headRotY; d.head.rot[2] = pose.headRotZ;
+    d.armL.sh.rot[0] = -pose.armLFwd; d.armL.sh.rot[1] = 0; d.armL.sh.rot[2] = pose.armLOut;
+    d.armR.sh.rot[0] = -pose.armRFwd; d.armR.sh.rot[1] = 0; d.armR.sh.rot[2] = -pose.armROut;
+    d.armL.el.rot[0] = -pose.armLElbow; d.armL.el.rot[1] = 0; d.armL.el.rot[2] = 0;
+    d.armR.el.rot[0] = -pose.armRElbow; d.armR.el.rot[1] = 0; d.armR.el.rot[2] = 0;
+    d.legL.l.rot[0] = -pose.legLFwd; d.legL.l.rot[1] = 0; d.legL.l.rot[2] = pose.legLOut;
+    d.legR.l.rot[0] = -pose.legRFwd; d.legR.l.rot[1] = 0; d.legR.l.rot[2] = -pose.legROut;
+    d.legL.k.rot[0] = pose.legLKnee; d.legR.k.rot[0] = pose.legRKnee;
+  }
+
+  /* ---------------- 粒子：小爱心 + 闪粉 ---------------- */
+  const heartSys = { count: 18, data: [], arr: null, buf: null, tex: TEX.heart, additive: false, prepared: false };
+  const sparkSys = { count: 150, data: [], arr: null, buf: null, tex: TEX.spark, additive: true, prepared: false };
+  (function buildParticles() {
+    const rnd = mulberry32(91);
+    for (let i = 0; i < heartSys.count; i++) {
+      heartSys.data.push({
+        ang: rnd() * TAU, rad: 0.35 + rnd() * 1.10, speed: 0.045 + rnd() * 0.055,
+        phase: rnd(), size: 0.075 + rnd() * 0.085, zoff: 0.15 + rnd() * 0.85,
+        col: [1, 0.52 + rnd() * 0.2, 0.62 + rnd() * 0.18],
+      });
+    }
+    for (let i = 0; i < sparkSys.count; i++) {
+      let x, y, z;
+      if (rnd() < 0.22) {
+        const th = rnd() * TAU, ph = Math.acos(2 * rnd() - 1), rad = 0.32 + rnd() * 0.35;
+        x = Math.sin(ph) * Math.cos(th) * rad;
+        y = 3.62 + Math.cos(ph) * rad;
+        z = -0.55 + Math.sin(ph) * Math.sin(th) * rad;
+      } else {
+        x = (rnd() * 2 - 1) * 3.0; y = 0.25 + rnd() * 4.0; z = -1.9 + rnd() * 2.5;
+      }
+      sparkSys.data.push({
+        x, y, z, size: 0.022 + rnd() * 0.04, speed: 0.6 + rnd() * 1.8,
+        phase: rnd() * TAU, col: rnd() < 0.25 ? [0.75, 0.88, 1] : (rnd() < 0.5 ? [1, 0.9, 0.7] : [1, 1, 0.96]),
+      });
+    }
+  })();
+
+  function preparePointSys(sys) {
+    if (sys.prepared) return;
+    sys.arr = new Float32Array(sys.count * 8);
+    sys.buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, sys.buf);
+    gl.bufferData(gl.ARRAY_BUFFER, sys.arr.byteLength, gl.DYNAMIC_DRAW);
+    sys.prepared = true;
+  }
+
+  let pointScale = 1;
+  function shadowRoot(nodePtr) { return nodePtr; }
+
+  function renderScene(t) {
+    // 跳舞姿势
+    const beat = (t * (BPM / 60)) % LOOP;
+    const poseA = choreo(beat, STYLE_A);
+    const poseB = choreo(beat, STYLE_B);
+    applyPose(DANCER_A, poseA);
+    applyPose(DANCER_B, poseB);
+
+    // 道具小动作
+    DISCO_BALL.rot[1] = t * 0.55;
+    DISCO_BALL.rot[0] = 0.10 * Math.sin(t * 0.4);
+    BOUQUET.rot[1] = 0.035 * Math.sin(t * 0.5);
+
+    beginFrame(canvas.width, canvas.height);
+    drawNode(SCENE, null);
+
+    // 脚下软阴影（跟着身体左右摇）
+    drawBlob(DANCER_A.root.pos[0], DANCER_A.root.pos[2], 0.74 * (0.95 - Math.min(0.3, poseA.rootY * 0.7)), 0.20, 0.108);
+    drawBlob(DANCER_B.root.pos[0], DANCER_B.root.pos[2], 0.46 * (0.95 - Math.min(0.3, poseB.rootY * 0.7)), 0.18, 0.108);
+
+    // ---- 粒子 ----
+    gl.useProgram(POINT.p);
+    gl.uniform1f(POINT.u.uScale, pointScale);
+    gl.uniform1i(POINT.u.uTex, 0);
+    gl.enable(gl.BLEND);
+    gl.depthMask(false);
+    // 小爱心
+    preparePointSys(heartSys);
+    {
+      const a = heartSys.arr;
+      for (let i = 0; i < heartSys.count; i++) {
+        const sp = heartSys.data[i];
+        const life = ((t * sp.speed + sp.phase) % 1 + 1) % 1;
+        const ang = sp.ang;
+        a[i * 8] = Math.cos(ang) * sp.rad * (1 + 0.18 * life) + Math.sin(t * 0.7 + sp.phase * TAU) * 0.12;
+        a[i * 8 + 1] = 0.85 + life * 2.55;
+        a[i * 8 + 2] = sp.zoff + Math.sin(ang) * sp.rad * 0.38;
+        a[i * 8 + 3] = sp.col[0]; a[i * 8 + 4] = sp.col[1]; a[i * 8 + 5] = sp.col[2];
+        a[i * 8 + 6] = sp.size * (0.75 + 0.5 * life);
+        a[i * 8 + 7] = Math.pow(Math.sin(Math.PI * life), 0.8) * 0.82;
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, heartSys.buf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, a);
+      bindPointAttribs(heartSys.buf);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, heartSys.tex);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.drawArrays(gl.POINTS, 0, heartSys.count);
+    }
+    // 闪粉
+    preparePointSys(sparkSys);
+    {
+      const a = sparkSys.arr;
+      for (let i = 0; i < sparkSys.count; i++) {
+        const sp = sparkSys.data[i];
+        a[i * 8] = sp.x + Math.sin(t * 0.25 + sp.phase) * 0.05;
+        a[i * 8 + 1] = sp.y + Math.sin(t * sp.speed * 0.4 + sp.phase) * 0.08;
+        a[i * 8 + 2] = sp.z + Math.cos(t * 0.2 + sp.phase) * 0.05;
+        a[i * 8 + 3] = sp.col[0]; a[i * 8 + 4] = sp.col[1]; a[i * 8 + 5] = sp.col[2];
+        a[i * 8 + 6] = sp.size;
+        const tw = 0.5 + 0.5 * Math.sin(t * sp.speed + sp.phase);
+        a[i * 8 + 7] = 0.12 + 0.88 * Math.pow(tw, 3);
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, sparkSys.buf);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, a);
+      bindPointAttribs(sparkSys.buf);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sparkSys.tex);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+      gl.drawArrays(gl.POINTS, 0, sparkSys.count);
+    }
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+    gl.enable(gl.CULL_FACE);
+  }
+
+  function bindPointAttribs(buf) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    const stride = 8 * 4;
+    gl.enableVertexAttribArray(POINT.a.aPos); gl.vertexAttribPointer(POINT.a.aPos, 3, gl.FLOAT, false, stride, 0);
+    gl.enableVertexAttribArray(POINT.a.aColor); gl.vertexAttribPointer(POINT.a.aColor, 3, gl.FLOAT, false, stride, 12);
+    gl.enableVertexAttribArray(POINT.a.aSize); gl.vertexAttribPointer(POINT.a.aSize, 1, gl.FLOAT, false, stride, 24);
+    gl.enableVertexAttribArray(POINT.a.aAlpha); gl.vertexAttribPointer(POINT.a.aAlpha, 1, gl.FLOAT, false, stride, 28);
+  }
+
+  /* ---------------- 相机 ---------------- */
+  const CAM_PRESETS = {
+    full: { theta: 0.06, phi: 1.30, radius: 7.6, target: [0, 1.55, 0] },
+    a: { theta: -0.42, phi: 1.40, radius: 3.15, target: [-0.68, 1.64, 0.1] },
+    b: { theta: 0.42, phi: 1.42, radius: 3.05, target: [0.70, 1.50, 0.1] },
+    top: { theta: 0.0, phi: 0.60, radius: 8.2, target: [0, 0.75, 0] },
+    orbit: { theta: 0.25, phi: 1.28, radius: 8.0, target: [0, 1.50, 0] },
+  };
+  const FOV = 34;
+  const cam = { theta: 0.25, phi: 1.28, radius: 8.0, target: [0, 1.50, 0] };
+  const camD = { theta: 0.25, phi: 1.28, radius: 8.0, target: [0, 1.50, 0] };
+  let camMode = 'orbit';
+
+  function applyCamera() {
+    const sp = Math.sin(cam.phi), cp = Math.cos(cam.phi);
+    const aspect = canvas.width / Math.max(1, canvas.height);
+    // 窄屏（手机竖屏）自动退远一点，别把举起来的手裁掉
+    const fit = aspect < 0.95 ? Math.pow(0.95 / aspect, 0.65) : 1;
+    const rad = cam.radius * fit;
+    const eye = [
+      cam.target[0] + rad * sp * Math.sin(cam.theta),
+      cam.target[1] + rad * cp,
+      cam.target[2] + rad * sp * Math.cos(cam.theta),
+    ];
+    setView(eye, cam.target, FOV, aspect);
+    pointScale = canvas.height / (2 * Math.tan(FOV * Math.PI / 360));
+  }
+  function updateCamera(dt) {
+    if (camMode === 'orbit') camD.theta += dt * 0.10;
+    const k = dt > 0 ? 1 - Math.exp(-dt * 6.5) : 1;
+    cam.theta += (camD.theta - cam.theta) * k;
+    cam.phi += (camD.phi - cam.phi) * k;
+    cam.radius += (camD.radius - cam.radius) * k;
+    for (let i = 0; i < 3; i++) cam.target[i] += (camD.target[i] - cam.target[i]) * k;
+    applyCamera();
+  }
+  function setCamPreset(name, immediate) {
+    const p = CAM_PRESETS[name];
+    if (!p) return;
+    camMode = name === 'orbit' ? 'orbit' : 'free';
+    camD.theta = p.theta; camD.phi = p.phi; camD.radius = p.radius; camD.target = p.target.slice();
+    if (immediate) {
+      cam.theta = camD.theta; cam.phi = camD.phi; cam.radius = camD.radius; cam.target = camD.target.slice();
+    }
+    updateCamButtons(name);
+  }
+  function setCamFancy(theta, phi, radius, target) {
+    camMode = 'free';
+    camD.theta = cam.theta = theta; camD.phi = cam.phi = phi;
+    camD.radius = cam.radius = radius;
+    camD.target = cam.target = target.slice();
+    applyCamera();
+    updateCamButtons('');
+  }
+
+  /* ---------------- 界面 / 手势 ---------------- */
+  let paused = false, danceTime = 0, lastNow = 0, manualMode = false;
+  let adaptivePalette = null, adaptiveLut = null, adaptiveDebug = null;
+  const canvasEl = canvas;
+
+  function eachCamBtn(fn) {
+    document.querySelectorAll('[data-cam]').forEach(fn);
+  }
+  function updateCamButtons(name) {
+    eachCamBtn(btn => btn.classList.toggle('on', btn.dataset.cam === name));
+  }
+  function setPaused(v) {
+    paused = v;
+    const b = document.getElementById('btnPause');
+    if (b) b.textContent = paused ? '▶ 继续' : '⏸ 暂停';
+    DiscoAudio.suspend(paused);
+  }
+  function hideHud(hide) { document.body.classList.toggle('clean', !!hide); }
+
+  canvasEl.addEventListener('pointerdown', e => {
+    dragging = { x: e.clientX, y: e.clientY };
+    try { canvasEl.setPointerCapture(e.pointerId); } catch (err) { }
+    canvasEl.style.cursor = 'grabbing';
+    camMode = 'free'; updateCamButtons('');
+  });
+  let dragging = null;
+  canvasEl.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - dragging.x, dy = e.clientY - dragging.y;
+    dragging = { x: e.clientX, y: e.clientY };
+    camD.theta -= dx * 0.006;
+    camD.phi = clamp(camD.phi - dy * 0.0045, 0.28, 1.52);
+  });
+  function endDrag() { dragging = null; canvasEl.style.cursor = 'grab'; }
+  canvasEl.addEventListener('pointerup', endDrag);
+  canvasEl.addEventListener('pointercancel', endDrag);
+  canvasEl.addEventListener('wheel', e => {
+    e.preventDefault();
+    camD.radius = clamp(camD.radius * Math.exp(e.deltaY * 0.0009), 2.3, 15);
+    camMode = 'free'; updateCamButtons('');
+  }, { passive: false });
+  // pinch zoom
+  const touches = new Map();
+  canvasEl.addEventListener('touchstart', e => {
+    for (const t of e.changedTouches) touches.set(t.identifier, { x: t.clientX, y: t.clientY });
+  }, { passive: true });
+  canvasEl.addEventListener('touchmove', e => {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      const a = e.touches[0], b = e.touches[1];
+      const dist = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+      if (pinch) { camD.radius = clamp(camD.radius * pinch / Math.max(1, dist), 2.3, 15); camMode = 'free'; updateCamButtons(''); }
+      pinch = dist;
+    }
+  }, { passive: false });
+  canvasEl.addEventListener('touchend', e => {
+    if (e.touches.length < 2) pinch = 0;
+    for (const t of e.changedTouches) touches.delete(t.identifier);
+  });
+  let pinch = 0;
+
+  function bindUI() {
+    const bp = document.getElementById('btnPause');
+    if (bp) bp.addEventListener('click', () => setPaused(!paused));
+    const bm = document.getElementById('btnMusic');
+    if (bm) bm.addEventListener('click', () => {
+      const on = DiscoAudio.toggle();
+      bm.textContent = on ? '♫ 音乐开' : '♪ 打开音乐';
+      bm.classList.toggle('on', on);
+      if (on && paused) DiscoAudio.suspend(false);
+    });
+    document.querySelectorAll('[data-cam]').forEach(btn => {
+      btn.addEventListener('click', () => setCamPreset(btn.dataset.cam, false));
+    });
+    window.addEventListener('keydown', e => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      if (e.code === 'Space') { e.preventDefault(); setPaused(!paused); }
+      if (e.key === 'h' || e.key === 'H') hideHud(!document.body.classList.contains('clean'));
+      if (e.key === '1') setCamPreset('full', false);
+      if (e.key === '2') setCamPreset('a', false);
+      if (e.key === '3') setCamPreset('b', false);
+      if (e.key === '4') setCamPreset('top', false);
+      if (e.key === '5') setCamPreset('orbit', false);
+    });
+    window.addEventListener('resize', resizeCanvas);
+  }
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    applyCamera();
+  }
+
+  /* ---------------- 音乐：WebAudio 合成的小迪斯科 ---------------- */
+  const DiscoAudio = (() => {
+    let ctx = null, master = null, noiseBuf = null, playing = false, timer = null, nextT = 0, step = 0;
+    const CHORDS = [
+      [220.00, 261.63, 329.63],   // Am
+      [174.61, 220.00, 261.63],   // F
+      [196.00, 261.63, 329.63],   // C
+      [196.00, 246.94, 293.66],   // G
+    ];
+    const ROOTS = [55.00, 43.65, 65.41, 49.00];
+
+    function init() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      ctx = new AC();
+      master = ctx.createGain(); master.gain.value = 0.22;
+      const comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -18; comp.ratio.value = 4;
+      master.connect(comp); comp.connect(ctx.destination);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      return true;
+    }
+    function envGain(g, t, a, d, peak) {
+      g.gain.cancelScheduledValues(t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(peak, t + a);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+    }
+    function kick(t) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(150, t);
+      o.frequency.exponentialRampToValueAtTime(46, t + 0.12);
+      envGain(g, t, 0.002, 0.18, 0.95);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.25);
+    }
+    function hat(t, vol, len) {
+      const s = ctx.createBufferSource(); s.buffer = noiseBuf;
+      const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 7200;
+      const g = ctx.createGain(); envGain(g, t, 0.001, len, vol);
+      s.connect(f); f.connect(g); g.connect(master);
+      s.start(t, Math.random() * 0.5); s.stop(t + len + 0.03);
+    }
+    function clap(t) {
+      const s = ctx.createBufferSource(); s.buffer = noiseBuf;
+      const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1700; f.Q.value = 1.2;
+      const g = ctx.createGain(); envGain(g, t, 0.002, 0.11, 0.42);
+      s.connect(f); f.connect(g); g.connect(master);
+      s.start(t, Math.random() * 0.4); s.stop(t + 0.18);
+    }
+    function bass(t, f0, dur) {
+      const o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+      o.type = 'sawtooth'; o.frequency.value = f0;
+      o2.type = 'triangle'; o2.frequency.value = f0;
+      lp.type = 'lowpass'; lp.frequency.value = 420; lp.Q.value = 4;
+      const g2 = ctx.createGain(); g2.gain.value = 0.6;
+      envGain(g, t, 0.006, dur, 0.30);
+      o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g); g.connect(master);
+      o.start(t); o2.start(t); o.stop(t + dur + 0.08); o2.stop(t + dur + 0.08);
+    }
+    function stab(t, freqs) {
+      for (const f of freqs) {
+        const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+        o.type = 'triangle'; o.frequency.value = f;
+        lp.type = 'lowpass'; lp.frequency.value = 2200;
+        envGain(g, t, 0.004, 0.20, 0.055);
+        o.connect(g); g.connect(lp); lp.connect(master);
+        o.start(t); o.stop(t + 0.28);
+      }
+    }
+    function playStep(i, t) {
+      const bar = Math.floor(i / 16) % 4;
+      const s = i % 16;
+      const root = ROOTS[bar];
+      if (s % 4 === 0) kick(t);
+      if (s % 4 === 2) hat(t, 0.13, 0.05);
+      if (s % 2 === 1) hat(t, 0.045, 0.025);
+      if (s === 4 || s === 12) clap(t);
+      if (s % 2 === 0) {
+        const patt = [1, 1, 2, 1, 1.5, 1, 2, 1.5];
+        bass(t, root * patt[(s / 2) | 0], 0.17);
+      }
+      if (s === 2 || s === 6 || s === 10 || s === 14) stab(t, CHORDS[bar]);
+    }
+    function tick() {
+      if (!playing || !ctx) return;
+      while (nextT < ctx.currentTime + 0.16) {
+        playStep(step, nextT);
+        step++;
+        nextT += 0.125;
+      }
+    }
+    function start() {
+      if (!ctx && !init()) return false;
+      ctx.resume();
+      playing = true; step = 0; nextT = ctx.currentTime + 0.08;
+      clearInterval(timer); timer = setInterval(tick, 30); tick();
+      return true;
+    }
+    function stop() {
+      playing = false; clearInterval(timer); timer = null;
+    }
+    return {
+      toggle() {
+        if (playing) { stop(); if (ctx) ctx.suspend(); return false; }
+        return start();
+      },
+      suspend(on) {
+        if (!ctx) return;
+        if (on) ctx.suspend(); else if (playing) ctx.resume();
+      },
+      get playing() { return playing; },
+    };
+  })();
+
+  /* ---------------- 主循环 ---------------- */
+  function frame(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
+    lastNow = now;
+    if (manualMode) { requestAnimationFrame(frame); return; }
+    if (!paused) danceTime += dt;
+    updateCamera(dt);
+    renderScene(danceTime);
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------------- 启动 ---------------- */
+  resizeCanvas();
+  bindUI();
+  setCamPreset('orbit', true);
+  document.body.classList.add('ready');
+
+  // URL 参数，便于截图 / 直接跳到某拍
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('clean') === '1') hideHud(true);
+  if (qs.get('paused') === '1') setPaused(true);
+  if (qs.get('t')) {
+    danceTime = parseFloat(qs.get('t')) || 0;
+    paused = true;
+    const bp = document.getElementById('btnPause');
+    if (bp) bp.textContent = '▶ 继续';
+  }
+  if (qs.get('cam')) setCamPreset(qs.get('cam'), true);
+  updateCamera(0);
+  lastNow = performance.now();
+  requestAnimationFrame(now => { lastNow = now; requestAnimationFrame(frame); });
+
+  /* ---------------- 调试 / 截图接口 ---------------- */
+  window.__duo = {
+    manual(on) { manualMode = !!on; return manualMode; },
+    setTime(t) {
+      danceTime = t; paused = true;
+      const bp = document.getElementById('btnPause'); if (bp) bp.textContent = '▶ 继续';
+      applyCamera(); renderScene(t);
+      return true;
+    },
+    pause() { setPaused(true); return true; },
+    resume() { setPaused(false); return true; },
+    cam(name) { setCamPreset(name, true); applyCamera(); renderScene(danceTime); return true; },
+    rotate(theta, phi, radius, target) {
+      setCamFancy(theta, phi, radius, target || [0, 1.5, 0]);
+      renderScene(danceTime);
+      return true;
+    },
+    hideHud(on) { hideHud(on !== false); return true; },
+    // 给离线生长图用：先采样若干帧，做一套自适应 216 色调色板
+    buildPalette(times, W, H) {
+      const cnt = new Float64Array(4096), sr = new Float64Array(4096), sg = new Float64Array(4096), sb = new Float64Array(4096);
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const g2 = cv.getContext('2d', { willReadFrequently: true });
+      for (const t of times) {
+        danceTime = t; paused = true;
+        applyCamera(); renderScene(t);
+        g2.fillStyle = '#f8efe4'; g2.fillRect(0, 0, W, H);
+        const rg = g2.createRadialGradient(W / 2, H * 0.36, 10, W / 2, H * 0.36, Math.max(W, H) * 0.85);
+        rg.addColorStop(0, '#fffaf3'); rg.addColorStop(0.46, '#f8efe4'); rg.addColorStop(1, '#e6edf4');
+        g2.fillStyle = rg; g2.fillRect(0, 0, W, H);
+        g2.drawImage(canvas, 0, 0, W, H);
+        const img = g2.getImageData(0, 0, W, H).data;
+        for (let i = 0; i < img.length; i += 4) {
+          const k = ((img[i] >> 4) << 8) | ((img[i + 1] >> 4) << 4) | (img[i + 2] >> 4);
+          cnt[k]++; sr[k] += img[i]; sg[k] += img[i + 1]; sb[k] += img[i + 2];
+        }
+      }
+      const ids = [];
+      for (let k = 0; k < 4096; k++) if (cnt[k] > 0) ids.push(k);
+      ids.sort((a, b) => cnt[b] - cnt[a]);
+      const chosen = ids.slice(0, 216);
+      const palette = new Uint8Array(256 * 3);
+      const colors = [];
+      adaptiveDebug = [];
+      for (let i = 0; i < chosen.length; i++) {
+        const k = chosen[i], n = cnt[k] || 1;
+        const r = Math.min(255, Math.max(0, Math.round(sr[k] / n)));
+        const g = Math.min(255, Math.max(0, Math.round(sg[k] / n)));
+        const b = Math.min(255, Math.max(0, Math.round(sb[k] / n)));
+        palette[i * 3] = r; palette[i * 3 + 1] = g; palette[i * 3 + 2] = b;
+        colors.push([r, g, b]);
+        if (i < 12) adaptiveDebug.push({ k, n, r, g, b });
+      }
+      const lut = new Uint8Array(4096);
+      for (let k = 0; k < 4096; k++) {
+        const r = ((k >> 8) & 15) * 17, g = ((k >> 4) & 15) * 17, b = (k & 15) * 17;
+        let best = 0, bd = 1e18;
+        for (let i = 0; i < colors.length; i++) {
+          const dr = r - colors[i][0], dg = g - colors[i][1], db = b - colors[i][2];
+          const d = dr * dr * 2 + dg * dg * 3 + db * db;
+          if (d < bd) { bd = d; best = i; }
+        }
+        lut[k] = best;
+      }
+      adaptivePalette = palette; adaptiveLut = lut;
+      return colors.length;
+    },
+    getPalette() { return adaptivePalette ? Array.from(adaptivePalette) : null; },
+    paletteInfo() { return adaptiveDebug; },
+    // 给离线生长图用：渲染某一时刻，再量化成索引，base64 返回
+    capture(t, W, H) {
+      danceTime = t; paused = true;
+      applyCamera();
+      renderScene(t);
+      const cv = document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      const g2 = cv.getContext('2d');
+      g2.fillStyle = '#f8efe4'; g2.fillRect(0, 0, W, H);
+      const rg = g2.createRadialGradient(W / 2, H * 0.36, 10, W / 2, H * 0.36, Math.max(W, H) * 0.85);
+      rg.addColorStop(0, '#fffaf3'); rg.addColorStop(0.46, '#f8efe4'); rg.addColorStop(1, '#e6edf4');
+      g2.fillStyle = rg; g2.fillRect(0, 0, W, H);
+      g2.drawImage(canvas, 0, 0, W, H);
+      const img = g2.getImageData(0, 0, W, H).data;
+      const idx = new Uint8Array(W * H);
+      for (let i = 0, j = 0; i < img.length; i += 4, j++) {
+        if (adaptiveLut) {
+          idx[j] = adaptiveLut[((img[i] >> 4) << 8) | ((img[i + 1] >> 4) << 4) | (img[i + 2] >> 4)];
+        } else {
+          const r = ((img[i] + 25) / 51) | 0;
+          const gg = ((img[i + 1] + 25) / 51) | 0;
+          const b = ((img[i + 2] + 25) / 51) | 0;
+          idx[j] = r * 36 + gg * 6 + b;
+        }
+      }
+      let s = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < idx.length; i += chunk) {
+        s += String.fromCharCode.apply(null, idx.subarray(i, Math.min(idx.length, i + chunk)));
+      }
+      return btoa(s);
+    },
+    state() {
+      let meshCount = 0;
+      (function walk(n) { if (n.mesh) meshCount++; for (const c of n.children) walk(c); })(SCENE);
+      return {
+        time: danceTime, paused, camMode, cam: JSON.parse(JSON.stringify(cam)), meshes: meshCount, gl: window.__glInfo,
+        a: { pos: DANCER_A.root.pos.slice(), rot: DANCER_A.root.rot.slice(), scale: DANCER_A.root.scale.slice(), children: DANCER_A.root.children.length },
+        b: { pos: DANCER_B.root.pos.slice(), rot: DANCER_B.root.rot.slice(), scale: DANCER_B.root.scale.slice(), children: DANCER_B.root.children.length },
+        sceneChildren: SCENE.children.length,
+      };
+    },
+  };
+}
+
+</script>
+</body>
+</html>
