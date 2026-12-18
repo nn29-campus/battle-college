@@ -651,7 +651,7 @@ header #soundButton{grid-column:3;grid-row:1}
 <button class="audition" id="listen"><i data-i="play"></i><span>试听音效</span></button>
 <p id="soundNote" aria-live="polite">音量仅影响本网页。排座时轻点扬声器即可静音。</p>
 </dialog>
-<dialog id="extra"><div class="bar"><h2>更多操作 · V13</h2><button data-close>完成</button></div>
+<dialog id="extra"><div class="bar"><h2>更多操作 · V14</h2><button data-close>完成</button></div>
 <button id="motionMode" class="item"></button>
 <button id="original" class="item"><i data-i="undo"></i>调出 12.18 原始座位表</button>
 <button id="roster" class="item" aria-label="名单管理"><i data-i="people"></i><span>名单管理</span></button>
@@ -659,11 +659,11 @@ header #soundButton{grid-column:3;grid-row:1}
 <button id="shareSeat" class="item"><i data-i="link"></i><span>分享当前座位表<small>生成链接，其他人可打开这一版座次</small></span></button>
 </dialog>
 <dialog id="editor"><form id="form">
-<div class="bar"><button type="button" data-close>取消</button><h2>名单管理</h2><button type="submit" class="save">保存</button></div>
+<div class="bar"><button type="button" data-close>取消</button><h2>名单管理</h2><button type="submit" class="save">应用</button></div>
 <label for="classInput">班级名称</label><input id="classInput" maxlength="32" required>
 <div class="line"><label for="students">学生名单 <span id="count"></span></label><button type="button" id="clear">清空</button></div>
 <textarea id="students" spellcheck="false" placeholder="粘贴姓名，每行一人，也可以用空格或逗号分隔"></textarea>
-<p id="note">每行一人，支持空格、逗号分隔。按人数自动调整排数，名单修改保存在本机浏览器。</p>
+<p id="note">每行一人，支持空格、逗号分隔。按人数自动调整排数，确认实施后，下次打开才会保留本次修改。</p>
 <div id="error" role="alert"></div>
 </form></dialog>
 <dialog id="past"><div class="bar"><h2>历史记录</h2><button data-close>完成</button></div>
@@ -679,7 +679,7 @@ header #soundButton{grid-column:3;grid-row:1}
 <button id="csv"><i data-i="sheet"></i>导出 CSV</button></div>
 <p id="exportNotice" role="status"></p></dialog>
 <dialog id="shareDialog" aria-label="分享座位表"><div class="bar"><h2>分享当前座位表</h2><button data-close>完成</button></div>
-<p>拿到完整链接的人都能看到这次的名单和座次，请只发给班内成员。每个人的更改仅保存在自己的浏览器里。</p>
+<p>拿到完整链接的人都能看到这次的名单和座次，请只发给班内成员。每个人确认实施的座次只保存在自己的浏览器里。</p>
 <textarea id="shareLink" aria-label="座位表链接" readonly></textarea><button id="copy" class="audition">复制链接</button><p id="copyNote" role="status"></p></dialog>
 <div id="paper"></div>
 <script>const $=id=>document.getElementById(id);
@@ -1074,13 +1074,25 @@ if(!isSnapshot){
   // Keep local changes recoverable. Archives never enter the official rotation.
   if(!identicalLayout(state,oldOriginal)&&!identicalLayout(state,initial)&&
      !records.some(r=>identicalLayout(state,r.snapshot)))beforeUpdate=structuredClone(state);
-  const lockedIds=new Set(state.locked.map(i=>state.ids[i]));
-  state=structuredClone(initial);
-  state.locked=state.ids.flatMap((id,i)=>id&&lockedIds.has(id)?[i]:[]);
-  persist()
+
  }
 }else $('original').lastChild.textContent='调出分享时的座位表';
-if(location.hash==='#double'&&!state.paired)reflow(state,true);
+// A saved working copy from older versions is never the opening plan.
+const baseline=()=>records[0]?.snapshot||initial;
+const lastSaved=state;
+state=structuredClone(baseline());
+if(savedLayout&&samePlan(lastSaved,state))state.locked=lastSaved.locked.slice();
+if(needsUpdate)persist();
+window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
+// Lock preferences can persist independently only on the current home layout.
+function saveLocks(){
+ if(!samePlan(state,baseline()))return;
+ try{
+  const latest=JSON.parse(localStorage.getItem(key));
+  if((latest?.implemented?.[0]?.at||0)!==(records[0]?.at||0))return;
+  persist()
+ }catch{stored=false}
+}
 
 function persist(){
 
@@ -1094,8 +1106,8 @@ function message(str,actions=[],timeout=0){
  clearTimeout(hintTimer);hint.replaceChildren(str,...actions.map(a=>button(...a)));if(timeout)hintTimer=setTimeout(help,timeout)
 }
 function help(){
- if(locking)message('轻点固定或解锁 · 已锁定 '+state.locked.length+' 个',state.locked.length?[['全部解锁',()=>{state.locked=[];persist();draw()}],['完成',()=>setLock(false)]]:[['完成',()=>setLock(false)]]);
- else message(stored?'V13 · 长按名片拖动换座':'浏览器无法保存，请在离开前导出座位表',[['预览完整动画',()=>shuffle(true)]])
+ if(locking)message('轻点固定或解锁 · 已锁定 '+state.locked.length+' 个',state.locked.length?[['全部解锁',()=>{state.locked=[];saveLocks();draw()}],['完成',()=>setLock(false)]]:[['完成',()=>setLock(false)]]);
+ else message(stored?'V14 · 长按名片拖动换座':'浏览器无法保存，请在离开前导出座位表',[['预览完整动画',()=>shuffle(true)]])
 }
 function setLock(v){if(running||locking===v)return;const b=$('lock'),start=getComputedStyle(b).backgroundColor;locking=v;draw();lockTransition(b,start,v)}
 function draw(){
@@ -1136,7 +1148,7 @@ function draw(){
 function cells(){return [...grid.querySelectorAll('.seat')]}
 function moveLayout(paired){
  if(running||state.paired===paired)return;
- remember();const prev=cells().map(el=>el.getBoundingClientRect()),mapping=reflow(state,paired);draw();persist();
+ remember();const prev=cells().map(el=>el.getBoundingClientRect()),mapping=reflow(state,paired);draw();
  if(!reduced.matches)cells().forEach((el,i)=>{
   const a=prev[mapping[i]],b=el.getBoundingClientRect();if(!a)return;
   el.animate([{transform:'translate('+(a.left-b.left+(a.width-b.width)/2)+'px,'+(a.top-b.top+(a.height-b.height)/2)+'px) scaleX('+a.width/b.width+')'},{transform:'none'}],{duration:490,easing:'cubic-bezier(.2,.93,.26,1.08)'})
@@ -1153,11 +1165,11 @@ function seatAction(i){
  }
  if(!state.seats[i])return message('空位会自动保留',[],1700);
  state.locked=state.locked.includes(i)?state.locked.filter(x=>x!==i):[...state.locked,i];
- persist();draw();
+ saveLocks();draw();
  const el=cells()[i];el.focus({preventScroll:true});pressFeedback(el);
 }
 function restore(s){
- locking=false;state=structuredClone(s);persist();draw()
+ locking=false;state=structuredClone(s);draw()
 }
 function undoPrompt(str){
  message(str, [['撤销',undoChange]],6500)
@@ -1202,7 +1214,7 @@ $('form').onsubmit=e=>{
    state.seats=next
   }
  }
- assignIdentities(state,previous);state.locked=previous.locked.map(i=>state.ids.indexOf(previous.ids[i])).filter(i=>i>=0);locking=false;persist();draw();undoPrompt('已保存班级名单')
+ assignIdentities(state,previous);state.locked=previous.locked.map(i=>state.ids.indexOf(previous.ids[i])).filter(i=>i>=0);locking=false;draw();undoPrompt('名单已临时更新，确认实施后保留')
 };
 function syncFull(){
  const expanded=document.fullscreenElement||document.body.classList.contains('focus');
@@ -1319,7 +1331,7 @@ async function shuffle(preview=false,confirmed=false){
  let failed=false;
  try{
   await scatter(ids,targets,preview);
-  if(!preview){remember();state.seats=dest;state.ids=identities;persist();markShuffle()}
+  if(!preview){remember();state.seats=dest;state.ids=identities;markShuffle()}
  }catch(error){
   failed=true;quiet();console.error('动画播放中断',error);
  }finally{
@@ -1421,12 +1433,13 @@ function samePlan(a,b) {
 }
 function statusLine(){
   const official = samePlan(state,records[0]?.snapshot);
-  $('status').textContent = official ? '已实施 · 第 '+records.length+' 轮' : '待确认';
+  const draft=!samePlan(state,baseline());
+  $('status').textContent = official ? '已实施 · 第 '+records.length+' 轮' : draft?'未实施':isSnapshot?'分享座次':'12.18 原表';
   $('status').classList.toggle('approved',official);
   $('approve').disabled=official;
   $('approve').querySelector('span').textContent=official?'已实施':'确认实施';
   $('undo').disabled=!previous;
-  $('ref').textContent=official?'下一轮将前后轮换':records.length?'按第 '+records.length+' 轮前后轮换':'首次排座';
+  $('ref').textContent=draft?'重开将恢复'+(records.length?'第 '+records.length+' 轮':isSnapshot?'分享座次':'原表'):official?'下一轮将前后轮换':records.length?'按第 '+records.length+' 轮前后轮换':'首次排座';
 }
 function askApproval(){
   if (running || $('approve').disabled) return;
@@ -1441,12 +1454,18 @@ function askApproval(){
   });
   $('roundTitle').textContent='确认实施第 '+(records.length+1)+' 轮？';
   $('roundInfo').textContent=state.title+' · '+count()+' 人 · 固定 '+state.locked.length+' 人';
-  $('roundHelp').textContent=(eligible?'与上一轮相比，'+eligible+' 位可轮换同学中有 '+swapped+' 位切换了前后区。':'')+'确认后将记入本机的实施记录，作为下一轮排座依据。';
+  $('roundHelp').textContent=(eligible?'与上一轮相比，'+eligible+' 位可轮换同学中有 '+swapped+' 位切换了前后区。':'')+'确认后，这张表将成为本机下次打开时的座位表，并作为下一轮排座依据。';
   present($('approval'));
 }
 function approve(){
   if (running || !$('approval').open || samePlan(state,records[0]?.snapshot)) return;
   $('approval').close();
+  try{
+    const latest=JSON.parse(localStorage.getItem(key));
+    if((latest?.implemented?.[0]?.at||0)!==(records[0]?.at||0)){
+      message('其他页面已更新实施记录，请刷新后再操作。');return
+    }
+  }catch{message('无法读取实施记录，请检查浏览器存储权限。');return}
   const entry={at:Date.now(),snapshot:structuredClone(state)};
   records.unshift(entry);
   if(!persist()){
@@ -1787,7 +1806,7 @@ function cancelDrag(commit=false){
  if(j>=0&&!running&&!locking&&!state.locked.includes(i)&&!state.locked.includes(j)){
   remember();
   for(const arr of [state.seats,state.ids])[arr[i],arr[j]]=[arr[j],arr[i]];
-  persist();draw();
+  draw();
   playDropSound();
   const list=cells();place(list[j],from,0,g);
   if(state.seats[i])place(list[i],other,10);
