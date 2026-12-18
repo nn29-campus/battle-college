@@ -71,7 +71,7 @@ footer{display:grid;grid-template-columns:1fr auto 1fr;margin-top:clamp(18px,3.3
 }
 dialog{border:1px solid #fff9;box-shadow:0 24px 85px #31313135;border-radius:25px;background:#fbfbfb;color:inherit;width:min(440px,93vw);padding:22px;max-height:90dvh;overscroll-behavior:contain}
 dialog::backdrop{background:#36363633;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-dialog[open]{animation:pop .22s ease-out}@keyframes pop{from{transform:scale(.96) translateY(9px);opacity:0}}
+
 body:has(dialog[open]){overflow:hidden}
 .bar{margin-bottom:19px;gap:12px}h2{font-size:1.15rem}
 .bar button,.line button{padding:5px;color:#5b5b5b}.save{font-weight:700}
@@ -160,14 +160,14 @@ h1{font-size:clamp(1.65rem,2.25vw,2.15rem);letter-spacing:-.04em}
 .seat{background:linear-gradient(#fff,#fefefe 80%,#fcfcfd);border-radius:clamp(10px,1.02vw,16px);color:#222225;box-shadow:inset 0 1px 0 white,inset 0 -1px 0 #00000007,0 1px 2px #15151a0a,0 4px 9px -4px #19191c1c,0 0 0 .7px #00000005;font-weight:550;letter-spacing:.018em;padding-top:0}
 .seat:not(.empty)::before,.dense .seat:not(.empty)::before{width:42%;height:7px;max-width:62px;top:-7px;z-index:-1;border-radius:8px 8px 2px 2px;background:linear-gradient(#e2e2e7,#d3d3d9);box-shadow:inset 0 1px 1px #fff9,inset 0 -1px 1px #00000006,0 0 0 .6px #0000000c}
 .empty{border:1.2px dashed #c7c7cd;background:transparent;box-shadow:none;color:#95959a;font-weight:400}
-.seat.chosen{background:#313136;color:white;box-shadow:0 3px 10px #15151a26}
+
 .seat.fixed{background:#e0e0e6;color:#48484c;box-shadow:0 0 0 1px #c7c7ca}
 .seat i{color:#66666d}
 #stage{height:39px;background:linear-gradient(#e0e0e6,#e6e6eb);color:#5e5e64;box-shadow:0 -1px 0 #d4d4d9,inset 0 1px 1px #ffffff9c,0 1px 2px #0000000c;font-weight:550;border-radius:11px;margin-top:calc(1.2 * var(--top))}
-#grid.mixing{pointer-events:none}
-.mixing .seat:not(.fixed,.empty){border-radius:12px!important;will-change:transform;box-shadow:0 10px 18px -6px #12121a21,0 2px 6px #15151e12,0 0 0 1px #00000006}
-.mixing .seat:not(.fixed)::before{opacity:0}
-.mixing .empty{opacity:.4}
+
+
+
+
 footer{margin-inline:var(--pad);padding:0;gap:9px}
 .tools{gap:12px}
 .tools button.glass,.tools #history.glass,.tools #lock.glass{width:46px;height:46px;padding:0;color:#37373d;font-size:16px;box-shadow:0 1px 3px #1f1f260d,0 4px 10px #1f1f2606;background:#fff}
@@ -185,7 +185,7 @@ dialog{background:#f5f5f7}
 .dense .seat:not(.empty)::before{height:4px;top:-4px}
 @media(hover:hover){
  .seat:hover{color:#131316;box-shadow:0 7px 15px -6px #15151a2b,0 0 0 1px #00000015}
- .seat.chosen:hover{color:white}
+
  #shuffle:hover{box-shadow:0 10px 18px -5px #13131650,0 2px 4px #13131619,inset 0 1px 1px #ffffff61,inset 0 0 0 1px #16161b73;filter:brightness(1.15)}
  .tools .glass:hover{transform:translateY(-1px);filter:brightness(.97)}
 }
@@ -254,10 +254,10 @@ dialog{background:#f5f5f7}
 #hint{min-height:23px}
 #hint button{min-height:22px}
 .motionLine{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px;background:white;border-radius:14px;cursor:pointer}
-#motion{appearance:none;padding:0;border:0;cursor:pointer;width:49px;height:29px;border-radius:20px;background:#dadadf;position:relative;margin:0}
-#motion:checked{background:#222225}
-#motion:before{content:"";position:absolute;left:3px;top:3px;background:white;width:23px;height:23px;border-radius:50%;box-shadow:0 2px 4px #0002;transition:transform .23s}
-#motion:checked:before{transform:translateX(20px)}
+
+
+
+
 @media screen and (min-width:761px){
  .shortPair{--seat:clamp(49px,7.55vh,82px);--gap:clamp(15px,2.9vh,33px)}
 }
@@ -285,20 +285,20 @@ header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1
 #soundButton{justify-self:end}
 .choice [data-i=down]{font-size:10px;color:#7e7e87}
 #app .stats{font-variant-numeric:tabular-nums}
-#app.playing header>:not(#soundButton),#app.playing footer>:not(#shuffle),#app.playing #groups,#app.playing #stage,#app.playing .door{opacity:.36;pointer-events:none}
+#app.playing header>:not(#soundButton),#app.playing footer>:not(#primary),#app.playing #approve,#app.playing #roundBar,#app.playing #groups,#app.playing #stage,#app.playing .door{opacity:.36;pointer-events:none}
 #app.playing #soundButton [data-i=down]{display:none}
 header>*,footer>*,#groups,#stage,.door{transition:opacity .38s ease,background-color .2s,transform .22s}
 #app.playing #room{pointer-events:none}
 #shuffle.busy:after{display:none}
 #progress{position:absolute;inset:0;background:linear-gradient(100deg,#ffffff0e,#ffffff35);transform:scaleX(0);transform-origin:left;pointer-events:none}
-#modeButton:active,#soundButton:active{transform:scale(.96)}
+#soundButton:active{transform:scale(.96)}
 .pick .item,.pick span{min-width:0}
 .pick[aria-pressed=false] i:last-child{visibility:hidden}
 .pick[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px #35353a}
 .pick i:last-child{margin-left:auto}
 .pick small{font-weight:400;line-height:1.5}
 .motionLine{margin-top:12px}
-#motion,#audioOn{appearance:none;padding:0;border:0;cursor:pointer;flex:none;width:49px;height:29px;border-radius:20px;background:#dadadf;position:relative;margin:0}
+#audioOn{appearance:none;padding:0;border:0;cursor:pointer;flex:none;width:49px;height:29px;border-radius:20px;background:#dadadf;position:relative;margin:0}
 #audioOn:checked{background:#222225}
 #audioOn:before{content:"";position:absolute;left:3px;top:3px;background:white;width:23px;height:23px;border-radius:50%;box-shadow:0 2px 4px #0002;transition:transform .23s}
 #audioOn:checked:before{transform:translateX(20px)}
@@ -314,45 +314,35 @@ header>*,footer>*,#groups,#stage,.door{transition:opacity .38s ease,background-c
 .palette button i{font-size:18px}
 .palette [aria-pressed=true]{background:#e8e8ed;box-shadow:inset 0 0 0 1.5px #35353a}
 .audition:disabled{opacity:.42;cursor:default}
-#clockFace{display:none;position:absolute;inset:0;place-items:center;pointer-events:none;z-index:300;--size:clamp(150px,min(31vh,52vw),290px)}
-#clockFace.active{display:grid}
-#clockFace .aura{position:absolute;inset:-16px 0;background:radial-gradient(ellipse closest-side,#f2f2f7c9 30%,#f2f2f780 68%,#f2f2f700)}
-#dial{width:var(--size);aspect-ratio:1;border-radius:50%;position:relative;display:grid;place-items:center;isolation:isolate;color:white;background:radial-gradient(ellipse at 38% -5%,#59595f,#2d2d31 53%,#17171a);box-shadow:inset 0 1px 2px #ffffffab,inset 0 -3px 6px #0003,0 20px 60px -12px #19192242,0 4px 12px #16162214}
-.ticks{position:absolute;width:100%;inset:0}
-.dialLabel{position:absolute;top:22%;font-weight:500;font-size:calc(var(--size)*.054);color:#e5e5e8}
-#numbers,#numbers b{position:absolute;inset:0;display:grid;place-items:center}
-#numbers b{opacity:0;font-weight:550;font-size:calc(var(--size)*.45);line-height:1;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
-.meter{position:absolute;bottom:23%;display:flex;gap:calc(var(--size)*.032)}
-.meter s{width:calc(var(--size)*.024);height:calc(var(--size)*.024);background:white;border-radius:50%}
-#grid .seat .back{position:absolute;inset:4% 2%;display:grid;place-items:center;background:white;opacity:0;pointer-events:none}
-#grid.mixing .seat:not(.empty,.fixed){background:white}
-.back svg{width:clamp(14px,35%,25px);height:auto;fill:#b6b6bf}
-#grid.mixing .seat:not(.fixed,.empty){border-radius:clamp(7px,1vw,13px)!important;box-shadow:0 8px 18px -6px #16162026,0 2px 6px #1010180b,inset 0 1px 0 #fff}
+
+
+
+
 #grid .seat:active{transform:scale(.97)}
 body:has(.playing){overflow-x:clip}
 @media(max-width:760px){
  header{padding-inline:10px;grid-template-columns:1fr 2fr 1fr}
  .choice.glass:not(.round){gap:6px;padding-inline:11px;font-size:.84rem;height:38px}
- #soundButton [data-i=down],#modeButton [data-i=down]{display:none}
+ #soundButton [data-i=down]{display:none}
  .choice i{font-size:14px}
- #clockFace{--size:clamp(142px,min(31vh,48vw),220px)}
+
 }
 @media(max-width:530px){
  header{grid-template-columns:1fr 1.7fr 1fr;gap:0;align-items:start;padding-inline:8px;margin-bottom:10px}
  .choice.glass:not(.round){font-size:.78rem;margin-top:3px;padding-inline:8px;height:34px;gap:4px}
- #modeButton i:first-child{display:none}
+
  #soundButton i:first-child{font-size:12px}
  #app .stats span,#app .stats b:first-child{display:none}
  #app .stats{font-size:.77rem;gap:6px}
  #app #editTitle{padding:0 12px}
  #app #editTitle i{right:-5px;font-size:10px}
  #app h1{font-size:clamp(1.07rem,5.25vw,1.36rem)}
- #modes,#sounds{padding:17px}
+ #sounds{padding:17px}
  .pick{padding:14px 12px;gap:9px}
  .pick small{font-size:.8rem}
  .palette button{font-size:.84rem}
 }
-@media print{header{display:flex}header .choice,#clockFace,.back{display:none!important}}
+@media print{header{display:flex}header .choice,.back{display:none!important}}
 
 #grid .seat{-webkit-touch-callout:none;-webkit-user-select:none;touch-action:pan-y pinch-zoom}
 #grid .seat:not(.fixed,.empty){cursor:grab}
@@ -364,8 +354,8 @@ body:has(.playing){overflow-x:clip}
 .ghost{pointer-events:none;position:fixed;left:0;top:0;z-index:5000;display:grid;place-items:center;background:linear-gradient(145deg,#434348,#161618);color:white;border-radius:12px;box-shadow:0 12px 30px -3px #15151c42,0 2px 6px #26262c16,inset 0 1px 1px #fff5;font-weight:600;will-change:transform;user-select:none}
 #grid .seat.fixed{background:#e4e4e9;box-shadow:inset 0 0 0 1px #cacacf;color:#323236}
 #grid .seat.fixed i{color:#54545c}
-#grid.mixing .seat.fixed{background:white;box-shadow:0 8px 18px -6px #16162026,0 2px 6px #1010180b;color:#222225;will-change:transform}
-#grid.mixing .seat.fixed i,#grid.mixing .seat.fixed:before{opacity:0}
+
+
 .tools{gap:9px}
 .tools button.glass,.tools #history.glass,.tools #lock.glass{width:43px;height:43px}
 #out{width:min(650px,94vw)}
@@ -409,43 +399,233 @@ body:has(.playing){overflow-x:clip}
 @media(max-width:390px){.segment button i{display:none}.segment button{min-width:61px}.tools{gap:4px}}
 @media(max-width:350px){.segment button{min-width:50px;padding-inline:4px;font-size:.78rem}.tools{gap:3px}#app #hint{font-size:.75rem}#hint button{margin-left:7px}}
 @media print{body{margin:0!important;padding:0!important;min-width:0!important;overflow:visible!important}body>*:not(#paper){display:none!important}dialog::backdrop{display:none!important}#paper{display:block;width:100%;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}#paper svg{width:99.8%;height:auto;display:block;margin:0 auto}}
+
+
+body{background:radial-gradient(ellipse at 50% 28%,#fafafc 0%,#f2f2f7 74%,#efeff4 100%)}
+header{margin-bottom:10px}
+#roundBar,#primary,.confirmActions{display:flex;align-items:center;justify-content:center;gap:10px}
+#roundBar{font-size:13px;color:#636369;min-height:27px;transition:opacity .3s}
+#status{background:#e6e6ec;color:#46464d;padding:4px 11px;border-radius:20px;font-weight:550}
+#status.approved{background:#ddede6;color:#235e4b}
+#undo{gap:4px;font-weight:600;color:#29292d;min-height:26px}
+#undo:disabled{display:none}
+#room{padding-bottom:0}
+.floor{position:relative}
+.door{left:calc(-1 * var(--pad))}
+.rear{top:calc(var(--seat)*.5 - 19px)}
+.front{bottom:calc(var(--seat)*.5 - 19px)}
+#groups{margin:clamp(9px,1.55vh,18px) 0 0;color:#66666d;font-size:.88rem;letter-spacing:.07em}
+#stage{margin-top:clamp(11px,1.8vh,21px);position:relative}
+#stage::before,#stage::after{content:'';position:absolute;width:68%;height:1px;background:linear-gradient(90deg,transparent,#d1d1d8);right:109%}
+#stage::after{left:109%;transform:rotate(180deg)}
+#groups span{position:relative}
+#groups b{height:2px;width:28px;position:absolute;bottom:-5px;left:calc(50% - 14px);border-radius:2px;background:#353538;opacity:0}
+#app.playing.revealing #groups{opacity:1}
+
+@media(min-width:1200px){
+ #app footer{grid-template-columns:1fr auto 1fr}
+}
+#app.locking .seat:not(.fixed,.empty){box-shadow:0 0 0 1px #c0c0ca,0 3px 9px #16161a0d}
+#app.locking .seat.fixed{background:#343439;color:white}
+#app.locking .seat.fixed i{color:white}
+
+
+
+
+#primary{gap:10px}
+#primary button{height:clamp(48px,6.35vh,58px);border-radius:40px;gap:8px;font-size:1rem;letter-spacing:.02em;font-weight:600;padding:0 21px;min-width:auto}
+#primary #shuffle{padding-inline:30px;min-width:165px}
+#primary #approve,.confirmActions button{background:white;box-shadow:0 1px 3px #16161e0d,0 4px 15px -6px #1717221c,inset 0 0 0 .7px #16161a14}
+#approve:disabled{opacity:.52;cursor:default}
+#primary button i{font-size:16px}
+.tools{gap:8px}
+.tools #lock.glass{width:auto;padding:0 14px;gap:6px}
+.tools #lock span{display:inline;font-size:.88rem;font-weight:550}
+footer{grid-template-columns:auto 1fr auto;justify-content:space-between;margin-top:clamp(17px,3vh,38px)}
+#hint button{border:0}
+#roundTitle{font-size:1.35rem;margin-bottom:14px}
+#roundInfo{font-weight:550;font-size:1rem}
+#roundHelp,#pastNote{line-height:1.7;margin:10px 0 22px}
+.confirmActions button{flex:1;padding:13px 9px;border-radius:15px;font-weight:550}
+#accept{background:#242426;color:white}
+#records small{white-space:normal;line-height:1.5}
+@media(max-width:1020px){
+.tools #lock span{display:none}.tools #lock.glass{width:38px;padding:0}
+#primary button{padding-inline:14px;font-size:.94rem}
+#primary #shuffle{min-width:132px;padding-inline:17px}
+.segment button{min-width:75px;font-size:.88rem;padding-inline:8px}
+}
+@media(min-width:761px) and (max-width:860px){
+.segment button i{display:none}.tools{gap:5px}
+.segment button{min-width:65px}footer{margin-inline:0}
+}
+@media(max-width:760px){
+#primary{grid-column:1/-1;grid-row:2;width:min(100%,440px);justify-self:center}
+#primary button{flex:1;min-width:0;font-size:.98rem;height:47px}
+#primary #shuffle{flex:1.25;width:auto}
+#groups{font-size:.78rem;margin-top:10px}
+.door{left:0}.rear{top:-28px}.front{bottom:calc(-1 * (16px + 10px + clamp(11px,1.8vh,21px) + 24px))}
+#stage::before,#stage::after{width:36%}
+#room{padding-top:32px}
+.tools #lock.glass{width:clamp(30px,8.8vw,35px)}
+#roundBar{font-size:12px;margin-bottom:3px}
+.segment button{min-width:62px;padding-inline:6px;font-size:.82rem}
+footer{margin-top:16px}
+}
+@media(max-width:350px){.segment button{min-width:51px;padding-inline:3px}}
+@media(max-height:780px){
+#app{padding-block:10px}
+header{margin-bottom:6px}
+#stage{height:31px;margin-top:11px}
+footer{margin-top:14px}
+#hint{margin-top:8px}
+}
+@media(min-width:761px) and (max-height:710px){
+#app:not(.dense):not(.shortPair) .pair{--seat:6.5vh;--gap:1.96vh}
+#room{padding-top:14px}
+}
+@media(max-width:760px) and (max-height:735px){
+#app #room{--seat:clamp(33px,5.4svh,39px);--gap:9px}
+footer{row-gap:10px;margin-top:12px}
+#primary button{height:42px}
+}
+@media (hover:hover){
+#approve:hover:not(:disabled),.confirmActions button:hover{filter:brightness(.96)}
+}
+
+
+
+
+#grid.mixing .seat{transition:none;pointer-events:none}
+#grid .seat.pressing{transform:none;transition:box-shadow .18s;box-shadow:inset 0 0 0 1px #0001,0 1px 2px #1414220b}
+#grid .seat.pressing:after{content:'';position:absolute;bottom:3px;height:2px;left:27%;right:27%;background:#6a6a74;border-radius:2px;animation:pressIn var(--hold) ease both}
+@keyframes pressIn{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+.dragging #grid .seat.held{background:#e8e8ee;color:#60616d;opacity:1;box-shadow:inset 0 0 0 1.3px #c6c7d0}
+.dragging #grid .seat.receives{background:#fafafe;box-shadow:0 0 0 2px #3b3c47,0 7px 20px #1d1d261f;transform:scale(.975)!important}
+.dragging #grid .seat.denied{box-shadow:0 0 0 2px #9c716d}
+.ghost{background:#fff;color:#222225;box-shadow:0 13px 24px -6px #1a1b2d55,0 2px 6px #14141c26;animation:liftShadow .29s ease-out}
+@keyframes liftShadow{from{box-shadow:0 1px 3px #15152116}}
+.dragInk{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(145deg,#424249,#17171a);color:white;display:grid;place-items:center;pointer-events:none;box-shadow:inset 0 1px 1px #fff4}
+.ghost:after{content:'';width:24%;height:2px;position:absolute;bottom:7%;border-radius:4px;background:#ffffff7a}
+.softMotion #grid .seat.pressing{animation:none;transform:none}
+
+
+@keyframes slideIn{from{opacity:0;transform:translateY(13px) scale(.965)}to{opacity:1;transform:none}}
+@keyframes softIn{from{opacity:0}to{opacity:1}}
+button[aria-pressed=true] i:last-child,.pick[aria-pressed=true] i:last-child{animation:tickIn .31s cubic-bezier(.24,.9,.26,1.25)}
+@keyframes tickIn{from{opacity:0;transform:scale(.55) rotate(-12deg)}to{opacity:1;transform:none}}
+#proof svg{animation:slideIn .28s ease}
+@media(prefers-reduced-motion:reduce){dialog[open]::backdrop{animation:none}}
+
+
+#phase{display:none}
+#app.playing #roundBar{opacity:1;pointer-events:none}
+#app.playing #roundBar>:not(#phase){display:none}
+#app.playing #phase{display:inline-flex;align-items:center;justify-content:center;border-radius:18px;background:#313644;color:white;padding:4px 16px;line-height:18px;font-size:13px;font-weight:550;font-variant-numeric:tabular-nums}
+
+
+
+
+
+#app.playing.revealing #groups span{opacity:.66;transition:opacity .28s,transform .28s}
+#app.playing.revealing #groups .turning{color:#1b253a;opacity:1;transform:translateY(-2px);font-weight:650}
+#groups .turning b{opacity:1}
+#app.playing #hint{font-weight:550;color:#414756;font-variant-numeric:tabular-nums}
+#app.playing #editTitle{pointer-events:none}
+
+
+/* Prepaint the two faces. Only the parent transform is animated. */
+#grid.mixing .seat:not(.empty,.fixed){visibility:hidden;will-change:auto;box-shadow:none}
+#grid.mixing .empty{opacity:.35}
+.spin{pointer-events:none;transform-style:preserve-3d;will-change:transform;border-radius:clamp(8px,1vw,14px)}
+.spin .face,.spin .back{
+ display:grid;position:absolute;inset:0;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+ border-radius:inherit;box-shadow:0 4px 8px -3px #161b2a35,0 1px 2px #161b2a0d,inset 0 1px #ffffff80;
+}
+.spin .face{color:#222225;background:#fff;transform:rotateY(0deg)}
+.spin .face span{white-space:nowrap;text-orientation:upright}
+.spin .back{transform:rotateY(180deg);background:linear-gradient(145deg,#a0aabf,#77849b)}
+#grid .spin .back svg{fill:#ffffffec;width:clamp(14px,35%,24px);height:auto}
+@media(max-width:760px){.spin{border-radius:8px}.spin .face,.spin .back{box-shadow:0 2px 4px #161b2a1e}}
+#shuffle:disabled{cursor:default;pointer-events:none}
+#shuffle:disabled i{display:none}
+#repeat{width:min(386px,91vw);padding:25px}
+#repeat h2{font-size:1.28rem;letter-spacing:-.02em;margin:0 0 10px}
+#repeat p{line-height:1.65;font-size:.93rem;margin:10px 0 20px}
+#repeat .confirmActions #again{background:#252529;color:white}
+#repeat .confirmActions button{font-size:.96rem}
+#repeat .confirmActions button:focus:not(:focus-visible){outline:none}
+#repeat .confirmActions button[autofocus]:focus-visible{outline-offset:2px}
+#repeat .confirmActions{margin-top:8px}
+#repeat .confirmActions button:active{transform:scale(.97)}
+#app #hint{font-variant-numeric:tabular-nums}
+dialog[open]{animation:none;transform-origin:center}
+dialog[open]::backdrop{animation:softIn .35s ease;background:#24263333;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+dialog[open][data-leaving]{pointer-events:none}
+dialog[data-leaving]::backdrop{animation:fadeOut .19s ease-in both}
+@keyframes fadeOut{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){dialog[open]::backdrop{animation:none}}
+@media(max-width:360px){#repeat{padding:20px}}
+
+
+header .title{grid-column:2;grid-row:1}
+header #soundButton{grid-column:3;grid-row:1}
+.tools #lock.glass[aria-pressed=true]{background:#171719;color:white;box-shadow:0 4px 12px -4px #18182245,inset 0 1px 0 #ffffff26}
+#app.locking #grid .seat{cursor:pointer}
+#app.locking #grid .seat.fixed{background:#323238;color:#fff}
+#app.locking #grid .seat.fixed i{color:white}
+#grid.mixing .seat.fixed{z-index:1;pointer-events:none;transform:none;transition:none;cursor:default}
+#grid.mixing .seat.fixed:hover{color:#323236;box-shadow:inset 0 0 0 1px #cacacf}
+#grid.mixing .spin .back{background:linear-gradient(148deg,#a1acc1 0%,#8290a9 65%,#7887a0 100%)}
+#app.playing #roundBar{height:27px}
+#app.playing #phase{box-shadow:0 3px 8px -4px #1e2b4555;font-variant-numeric:tabular-nums}
+#app.playing #phase[data-step=opening]{background:#223148}
+#app.playing #groups .turning{letter-spacing:.1em}
+#app.playing #groups .turning b{width:32px;margin-left:-2px;background:#566b90}
+#sounds .motionLine,#sounds .volumePanel,#sounds .audition,#sounds .palette{transform-origin:50% 0}
+#sounds[open]::backdrop{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#roundBar{min-height:27px}
+#app.playing #hint{min-height:23px}
+#app.playing #soundButton [data-i=down]{display:inline-flex;opacity:0}
+#soundButton [data-i=down]{transition:opacity .4s}
+
+#grid .seat:not(.empty,.fixed,.held,.receives){background:linear-gradient(165deg,#fff 22%,#fbfbfd 92%,#f3f4f7);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 #dfe0e7,0 1px 2px #19203710,0 5px 12px -6px #20264124}
+#grid.mixing .spin .back{background:linear-gradient(143deg,#abb8ce,#7888a5 65%,#687a99);box-shadow:inset 0 1px 1px #fff9,inset 0 -1px 1px #34446644,0 calc(2px + 6px * var(--distance)) 12px -5px #25345059}
+#grid .spin .back svg{opacity:calc(.55 + .45 * var(--distance))}
+#app.playing footer>:not(#primary),#app.playing footer #approve{opacity:0}
+#app footer .tools,#app footer .segment,#app footer #approve{transition:opacity .52s ease,transform .22s}
+#app.playing #primary{pointer-events:none}
+#app.playing #primary #shuffle{opacity:.44}
+#app.playing #room{z-index:1}
+
+
+#grid .seat.revealed:not(.empty)::before{animation:chairReturn .44s ease-out}
+@keyframes chairReturn{from{opacity:0;transform:translate(-50%,5px)}to{opacity:1;transform:translate(-50%,0)}}
 </style>
 </head>
 <body>
 <main id="app">
 <header>
-<button class="glass choice" id="modeButton" title="排座模式" aria-haspopup="dialog"><i data-i="timer"></i><span>全班揭晓</span><i data-i="down"></i></button>
 <div class="title"><h1><button id="editTitle" aria-label="管理班级和名单" title="管理班级和名单"><span id="className"></span><i data-i="pencil"></i></button></h1>
 <div class="stats" id="stats"></div></div>
 <button class="glass choice" id="soundButton" aria-label="音效设置" title="音效设置" aria-haspopup="dialog"><i data-i="volume"></i><span>音效</span><i data-i="down"></i></button>
 </header>
+<div id="roundBar" aria-live="polite"><span id="phase"></span><span id="status"></span><span id="ref"></span><button id="undo" aria-label="撤销上一步"><i data-i="undo"></i>撤销</button></div>
 <section id="room" aria-label="班级座位表">
-<div class="door rear"><i data-i="door"></i>后门</div>
+<div class="floor"><div class="door rear"><i data-i="door"></i>后门</div>
 <div class="door front"><i data-i="door"></i>前门</div>
+
+<div id="grid"></div></div>
 <div id="groups"></div>
-<div id="grid"></div>
-<div id="clockFace" aria-hidden="true">
- <div class="aura"></div>
- <div id="dial">
-  <svg viewBox="0 0 240 240" class="ticks" fill="none" stroke="currentColor">
-   <circle cx="120" cy="120" r="110" stroke-opacity=".19" stroke-width="3"/>
-   <g id="indices"></g>
-   <circle id="sweep" cx="120" cy="120" r="110" transform="rotate(-90 120 120)" stroke-linecap="round" stroke-width="3" stroke-dasharray="691.15 691.15"/>
-  </svg>
-  <div class="dialLabel">全 班 揭 晓</div>
-  <div id="numbers"><b>3</b><b>2</b><b>1</b></div>
-  <div class="meter"><s></s><s></s><s></s></div>
- </div>
-</div>
 <div id="stage"><i data-i="board"></i>讲台</div>
 </section>
 <footer>
 <div class="segment" role="group" aria-label="座位布局"><span class="slider"></span>
 <button id="single" aria-pressed="true"><i data-i="solo"></i>单人座</button>
 <button id="double" aria-pressed="false"><i data-i="duo"></i>双人座</button></div>
-<button id="shuffle"><i data-i="shuffle"></i><span>随机排座</span><b id="progress"></b></button>
+<div id="primary"><button id="shuffle"><i data-i="shuffle"></i><span>随机排座</span><b id="progress"></b></button><button id="approve"><i data-i="check"></i><span>确认实施</span></button></div>
 <div class="tools">
-<button class="glass" id="lock" aria-pressed="false" aria-label="锁定座位"><i data-i="lock"></i><span>锁定座位</span></button>
+<button class="glass" id="lock" aria-pressed="false" aria-label="固定座位"><i data-i="lock"></i><span>固定座位</span></button>
 <button class="glass" id="history" aria-label="历史记录"><i data-i="history"></i><span>历史记录</span></button>
 <button class="glass" id="paperButton" aria-label="导出与打印"><i data-i="print"></i></button>
 <button id="full" class="glass round" title="全屏显示" aria-label="全屏显示"><i data-i="expand"></i></button>
@@ -454,13 +634,10 @@ body:has(.playing){overflow-x:clip}
 </footer>
 <div id="hint" aria-live="polite"></div>
 </main>
-<dialog id="modes" aria-labelledby="modesTitle">
-<div class="bar"><h2 id="modesTitle">排座模式</h2><button data-close>完成</button></div>
-<button class="item pick" id="ceremony"><i data-i="timer"></i><span>全班揭晓<small>倒计时 3 秒，从讲台前逐排亮出新座位</small></span><i data-i="check"></i></button>
-<button class="item pick" id="quick"><i data-i="shuffle"></i><span>直接排座<small>跳过倒计时，名片落座后直接显示姓名</small></span><i data-i="check"></i></button>
-<label class="motionLine">名片飞行动画<input id="motion" type="checkbox" role="switch" checked></label>
-<button class="audition" id="rehearse"><i data-i="play"></i>预览效果</button>
-<p>预览不会改变座次，也不会写入历史记录。</p>
+<dialog id="repeat" aria-labelledby="repeatTitle" aria-describedby="repeatText">
+<h2 id="repeatTitle">确定重新排座吗？</h2>
+<p id="repeatText">距上次排座还不到 5 分钟。重新排座会替换当前座次，已确认的实施记录会保留。</p>
+<div class="confirmActions"><button id="keep" data-close autofocus>保留当前座位</button><button id="again">重新排座</button></div>
 </dialog>
 <dialog id="sounds" aria-labelledby="soundTitle">
 <div class="bar"><h2 id="soundTitle">音效设置</h2><button data-close>完成</button></div>
@@ -474,7 +651,9 @@ body:has(.playing){overflow-x:clip}
 <button class="audition" id="listen"><i data-i="play"></i><span>试听音效</span></button>
 <p id="soundNote" aria-live="polite">音量仅影响本网页。排座时轻点扬声器即可静音。</p>
 </dialog>
-<dialog id="extra"><div class="bar"><h2>更多操作</h2><button data-close>完成</button></div>
+<dialog id="extra"><div class="bar"><h2>更多操作 · V13</h2><button data-close>完成</button></div>
+<button id="motionMode" class="item"></button>
+<button id="original" class="item"><i data-i="undo"></i>调出 12.18 原始座位表</button>
 <button id="roster" class="item" aria-label="名单管理"><i data-i="people"></i><span>名单管理</span></button>
 <button id="export" class="item" aria-label="导出座位表"><i data-i="print"></i><span>导出与打印</span></button>
 <button id="shareSeat" class="item"><i data-i="link"></i><span>分享当前座位表<small>生成链接，其他人可打开这一版座次</small></span></button>
@@ -488,7 +667,8 @@ body:has(.playing){overflow-x:clip}
 <div id="error" role="alert"></div>
 </form></dialog>
 <dialog id="past"><div class="bar"><h2>历史记录</h2><button data-close>完成</button></div>
-<p>点击一条记录即可恢复座位和名单。</p><div id="records"></div></dialog>
+<p id="pastNote">只显示已确认实施的座位表。</p><div id="records"></div></dialog>
+<dialog id="approval"><h2 id="roundTitle"></h2><strong id="roundInfo"></strong><p id="roundHelp"></p><div class="confirmActions"><button data-close>继续调整</button><button id="accept">确认实施</button></div></dialog>
 <dialog id="out" aria-label="导出与打印"><div class="bar"><h2>导出与打印</h2><button data-close>完成</button></div>
 <div id="proof"></div>
 <div class="line formatLine"><span id="format"></span><span>共 1 页</span></div>
@@ -504,9 +684,10 @@ body:has(.playing){overflow-x:clip}
 <div id="paper"></div>
 <script>const $=id=>document.getElementById(id);
 const shapes={
+ undo:'<path d="M9 4 3 10l6 6M4 10h10a7 7 0 0 1 7 7v2"/>',
  pin:'<path d="M8 3h8m-7 0-1 9-3 3h14l-3-3-1-9M12 15v7" stroke-width="2.2"/>',
  link:'<path d="M9 15l6-6m-4-3 2-2a5 5 0 0 1 7 7l-3 3M7 10l-3 3a5 5 0 0 0 7 7l3-3"/>',
- timer:'<circle cx="12" cy="13.5" r="8.5"/><path d="M10 2h4m4.5 5.5 1.8-2M12 9v4.5l3 1.5"/>',
+ cards:'<rect x="8" y="5" width="12" height="16" rx="3"/><path d="M5 17H4a2 2 0 0 1-2-2l1-11a2 2 0 0 1 2-2l10 1M12 13h4m-2-2v4"/>',
  down:'<path d="m5 9 7 7 7-7" stroke-width="2.6"/>',
  volume:'<path d="M3 9h4l5-5v16l-5-5H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
  muted:'<path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/>',
@@ -535,9 +716,10 @@ const shapes={
 function icon(key){return '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+shapes[key]+'</svg>'}
 document.querySelectorAll('[data-i]').forEach(i=>i.innerHTML=icon(i.dataset.i));
 
+;
 shapes.more='<g fill="currentColor" stroke="none"><circle cx="4.5" cy="12" r="1.85"/><circle cx="12" cy="12" r="1.85"/><circle cx="19.5" cy="12" r="1.85"/></g>';
 $('more').querySelector('i').innerHTML=icon('more');
-let flights=[];
+let activeShow=null;
 function spline(points,x){
  const i=Math.min(Math.floor(x),points.length-2),t=x-i;
  const b=points[i],c=points[i+1],a=points[i-1]||c,d=points[i+2]||b;
@@ -546,133 +728,259 @@ function spline(points,x){
   return v+t*(s+t*(3*(w-v)-2*s-e+t*(2*(v-w)+s+e)))
  })
 }
-// A single browser timeline coordinates the cards, dial and progress bar.
+// A single browser timeline coordinates the cards and progress bar.
 const rand=(a,b)=>a+Math.random()*(b-a);
 const back='<span class="back" aria-hidden="true"><svg viewBox="0 0 28 28"><rect x="3" y="3" width="9" height="9" rx="3"/><rect x="16" y="3" width="9" height="9" rx="3"/><rect x="3" y="16" width="9" height="9" rx="3"/><rect x="16" y="16" width="9" height="9" rx="3"/></svg></span>';
-$('indices').innerHTML=Array.from({length:60},(_,i)=>'<path transform="rotate('+i*6+' 120 120)" d="M120 18v'+(i%5?4:8)+'" stroke-width="'+(i%5?1:1.8)+'" opacity="'+(i%5?.36:.85)+'"/>').join('');
-function finishFlights(){
- skip=true;quiet();
- for(const a of flights)if(a.playState!=='finished')a.finish()
+
+function schedule(rows,count){
+ // Balance pairs and trios so the last card never has to land alone.
+ const groups=Math.max(1,Math.max(Math.ceil(count/3),Math.min(Math.floor(count/2),Math.round(count/2.5))));
+ const batches=shuffled(Array.from({length:groups},(_,i)=>count===1?1:i<count-2*groups?3:2).map((size,id)=>({size,id}))).map(item=>item.size);
+ const beat=Math.min(.315,6.7/Math.max(1,groups-1));
+ const flipSpan=Math.min(2.55,Math.max(.58,(count-1)*.05));
+ const takeoff=flipSpan+1.02,landingStart=takeoff+1.72,landingSpan=beat*(groups-1);
+ const last=landingStart+landingSpan;
+ const openAt=last+.92;
+ const wave=Math.min(15,Math.max(0,(count-1)*.242));
+ return {fly:true,rows,batches,beat,flipSpan,takeoff,landingStart,landingSpan,openAt,wave,total:openAt+wave+1.46}
 }
-document.addEventListener('visibilitychange',()=>{
- if(!running)return;
- for(const a of flights){
-  if(a.playState==='finished')continue;
-  if(document.hidden)a.pause();else if(a.playState==='paused')a.play()
+function snakeOrder(indices,paired){
+ const cols=columns(paired);
+ const group=slot=>Math.floor((slot%cols)/(paired?2:1));
+ return [...indices].sort((a,b)=>{
+   const section=group(a);
+   if(section!==group(b))return section-group(b);
+   const rowA=Math.floor(a/cols),rowB=Math.floor(b/cols);
+   if(rowA!==rowB)return section%2?rowA-rowB:rowB-rowA;
+   return a-b;
+ });
+}
+
+;
+// Precompute all poses once. During playback only the phase counter is
+// updated in JS, at the times when a batch lands or a new group opens.
+function cardFrames(start,end,path,delay,takeoff,land,open,total,depth,tilt,seed){
+ const frames=[];
+ const dx=end[0]-start[0],dy=end[1]-start[1];
+ function pose(at,x,y,turn,scale=1,roll=0,pitch=0){
+  const transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) perspective(780px) rotateZ('+roll.toFixed(2)+'deg) rotateY('+turn.toFixed(2)+'deg) rotateX('+pitch.toFixed(2)+'deg) scale('+scale.toFixed(4)+')';
+  frames.push({offset:at/total,transform});
+ }
+ pose(0,0,0,0);
+ // Lift and turn in place. No front face can be seen once travel begins.
+ pose(delay,0,0,0);
+ pose(delay+.105,0,-1,-10,.976,0);
+ pose(delay+.203,0,-4,24,1.032,tilt*2);
+ pose(delay+.308,0,-7,90,1.065,tilt*4);
+ pose(delay+.416,0,-4,156,1.037,tilt*2);
+ pose(delay+.53,0,0,187,.99);
+ pose(delay+.64,0,0,180,1);
+ const span=land-takeoff,steps=Math.ceil(span*19);
+ for(let j=0;j<=steps;j++){
+  const t=j/steps,s=span*t,r=span-s;
+  const [x,y]=spline(path,t*(path.length-1));
+  const air=smooth(s/.34)*smooth(r/.43),lift=Math.sin(Math.PI*smooth(s/.32));
+  const scale=1+air*(-.4+.48*depth+.052*Math.sin(s*4+seed));
+  const bank=180+air*(Math.cos(s*5.1+seed)*18+tilt*14);
+  const roll=air*(tilt*15+Math.sin(s*4.8+seed)*12)+tilt*7*lift;
+  pose(takeoff+s,x-start[0],y-start[1]-9*lift-(4+depth*6)*air,bank,scale,roll,air*12*Math.sin(s*5.2+seed));
+ }
+ pose(land+.062,dx,dy+1.5,180,.957);
+ pose(land+.15,dx,dy-.6,180,1.014);
+ pose(land+.255,dx,dy,180);
+ pose(open,dx,dy,180);
+ pose(open+.14,dx,dy-1,190,1.025);
+ pose(open+.295,dx,dy-6,156,1.058);
+ pose(open+.415,dx,dy-9,90,1.09);
+ pose(open+.55,dx,dy-6,27,1.065);
+ pose(open+.695,dx,dy-1,-7,1.017);
+ pose(open+.815,dx,dy+.4,2,.995);
+ pose(open+.93,dx,dy,0);
+ pose(total,dx,dy,0);
+ return frames;
+}
+function prepareCards(ids,targets,plan){
+ const seats=cells(),area=grid.getBoundingClientRect(),w=area.width,h=area.height;
+ const rects=seats.map(e=>e.getBoundingClientRect());
+ const coords=rects.map(r=>[r.x-area.x+r.width/2,r.y-area.y+r.height/2]);
+ const order=snakeOrder(targets,state.paired);
+ const turns=shuffled(ids),slots=shuffled(ids),batches=plan.batches.flatMap((size,i)=>Array(size).fill(i));
+ const keys=coords.map((_,i)=>i),passes=Array.from({length:16},()=>shuffled(keys));
+ const stage=document.createDocumentFragment(),cards=[];
+ const materials=ids.map(i=>{
+  const s=getComputedStyle(seats[i].querySelector('.name'));
+  return {font:s.fontSize,weight:s.fontWeight,writing:s.writingMode,spacing:s.letterSpacing}
+ });
+ ids.forEach((id,k)=>{
+  const goal=targets[k],box=rects[id],start=coords[id],end=coords[goal];
+  const batch=batches[slots.indexOf(id)],at=plan.landingStart+plan.beat*batch;
+  const rank=order.indexOf(goal),open=plan.openAt+plan.wave*rank/Math.max(1,ids.length-1);
+  const group=Math.floor((goal%columns(state.paired))/(state.paired?2:1));
+  const delay=.04+turns.indexOf(id)*plan.flipSpan/Math.max(1,ids.length-1);
+  const takeoff=plan.takeoff+rand(0,.115);
+  const points=[start],legs=Math.max(3,Math.round((at-takeoff)/rand(.63,.79)));
+  for(let j=0;j<legs-1;j++){
+   let [x,y]=coords[passes[j][id]];
+   const last=points[points.length-1];
+   if(Math.hypot((x-last[0])/w,(y-last[1])/h)<.32)x=last[0]>w*.5?w*.2:w*.8;
+   if(j===legs-2&&Math.hypot((x-end[0])/w,(y-end[1])/h)<.34)x=end[0]>w*.5?w*.17:w*.83;
+   points.push([(x-w/2)*.89+w/2+rand(-.16,.16)*box.width,(y-h/2)*.87+h/2+rand(-.19,.19)*box.height]);
+  }
+  points.push(end);
+  const card=document.createElement('div'),depth=rand(.04,1);
+  card.style.setProperty('--distance',depth);
+  card.className='spin';card.setAttribute('aria-hidden','true');
+  Object.assign(card.style,{position:'absolute',left:(box.x-area.x)+'px',top:(box.y-area.y)+'px',
+    width:box.width+'px',height:box.height+'px',zIndex:10+Math.round(depth*90)});
+  const front=document.createElement('span');front.className='face';
+  const label=document.createElement('span');label.textContent=state.seats[id];
+  const material=materials[k];
+  Object.assign(label.style,{fontSize:material.font,fontWeight:material.weight,writingMode:material.writing,letterSpacing:material.spacing});
+  front.append(label);card.append(front);card.insertAdjacentHTML('beforeend',back);
+  stage.append(card);
+  const tilt=rand(-1,1),seed=rand(0,Math.PI*2);
+  const poses=(a,b,path)=>cardFrames(a,b,path,delay,takeoff,at,open,plan.total,depth,tilt,seed);
+  const route=points.slice(1,-1).map(([x,y])=>[x/w,y/h]);
+  cards.push({id,goal,card,rank,open,at,batch,group,delay,takeoff,poses,route,frames:poses(start,end,points)});
+ });
+ grid.append(stage);return cards
+}
+// Preserve the schedule and random route while a projector or phone changes size.
+function fitFlight(show){
+ if(activeShow!==show)return;
+ const area=grid.getBoundingClientRect();
+ if(!area.width||!area.height)return;
+ const transform=getComputedStyle($('room')).transform;
+ const zoom=transform==='none'?1:new DOMMatrixReadOnly(transform).a;
+ const w=area.width/zoom,h=area.height/zoom;
+ const boxes=cells().map(seat=>{
+  const r=seat.getBoundingClientRect(),s=getComputedStyle(seat.querySelector('.name'));
+  return {left:(r.left-area.left)/zoom,top:(r.top-area.top)/zoom,width:r.width/zoom,height:r.height/zoom,
+   label:{fontSize:s.fontSize,writingMode:s.writingMode,letterSpacing:s.letterSpacing}}
+ });
+ const center=b=>[b.left+b.width/2,b.top+b.height/2];
+ for(const c of show.cards){
+  const box=boxes[c.id],a=center(box),b=center(boxes[c.goal]);
+  for(const prop of ['left','top','width','height'])c.card.style[prop]=box[prop]+'px';
+  Object.assign(c.card.querySelector('.face span').style,box.label);
+  c.frames=c.poses(a,b,[a,...c.route.map(([x,y])=>[x*w,y*h]),b]);
+  c.flight.effect.setKeyframes(c.frames)
+ }
+}
+function statusEvents(cards,plan,preview){
+ const events=[];
+ const add=(time,title,note,group=-1)=>events.push({time,title,note:(preview?'预览 · ':'')+note,group});
+ add(0,'名片翻面　·　'+cards.length+' 人',state.locked.length?'已固定 '+state.locked.length+' 人，留在原位':'全班准备换座');
+ add(plan.flipSpan+.68,'全员就绪','即将打乱座位');
+ add(plan.takeoff,'自由飞散　·　'+cards.length+' 人','名片正在打乱');
+ let landed=0;
+ plan.batches.forEach((n,i)=>{
+  landed+=n;
+  add(plan.landingStart+i*plan.beat,'分批落座　·　第 '+(i+1)+' / '+plan.batches.length+' 批','已落座 '+landed+' / '+cards.length+' 人')
+ });
+ add(plan.landingStart+plan.landingSpan+.27,'全部落座','即将揭晓新座位');
+ let group=-1;
+ for(const c of cards.slice().sort((a,b)=>a.rank-b.rank)){
+  if(c.group===group)continue;
+  group=c.group;
+  const name=(state.paired?pairLabels:labels)[group];
+  add(c.open,'座次揭晓　·　'+name,'正在揭晓'+name+'的座位',group)
+ }
+ add(plan.openAt+plan.wave+.91,preview?'预览完成':'揭晓完成',preview?'原座次已保留':'新座次已就绪');
+ return events
+}
+function updateStage(show){
+ const now=(show.clock.currentTime||0)/1000;
+ let i=show.events.length-1;
+ while(i>0&&show.events[i].time>now)i--;
+ if(show.index!==i){
+  const e=show.events[i];show.index=i;const phase=$('phase');
+  phase.dataset.step=e.group>=0?'opening':'mixing';
+  if(e.group>=0||i<3||i===show.events.length-1)phase.animate([{transform:'translateY(3px) scale(.94)',opacity:.5},{transform:'translateY(-1px) scale(1.025)',offset:.64,opacity:1},{transform:'none',opacity:1}],{duration:320,easing:'ease-out'});
+  $('phase').textContent=e.title;message(e.note);
+  [...$('groups').children].forEach((el,j)=>el.classList.toggle('turning',j===e.group))
+ }
+ clearTimeout(show.timer);
+ if(!document.hidden&&show.events[i+1])show.timer=setTimeout(()=>updateStage(show),Math.max(20,(show.events[i+1].time-now)*1000+6));
+}
+function playbackVisibility(){
+ const show=activeShow;if(!show)return;
+ for(const a of show.animations){
+  if(document.hidden)a.pause();
+  else if(a.playState==='paused')a.play()
  }
  if(context){if(document.hidden)context.suspend().catch(()=>{});else context.resume().catch(()=>{})}
-});
-function schedule(fly,ceremony,rows){
- const countAt=ceremony?(fly?3.02:.32):null;
- const openAt=ceremony?countAt+3:fly?3.68:0;
- const wave=ceremony?Math.min(1.1,Math.max(.38,(rows-1)*.148)):fly?.39:0;
- return {fly,rows,countAt,openAt,wave,total:openAt+wave+(ceremony?.68:fly?.31:0)}
+ updateStage(show)
 }
-function run(el,frames,duration,delay=0,easing='linear',fill='both'){
- const a=el.animate(frames,{duration:duration*1000,delay:delay*1000,fill,easing});flights.push(a);return a
-}
-function makeDial(plan){
- const clock=$('clockFace'),at=plan.countAt;
- clock.classList.add('active');
- run(clock,[{opacity:0},{opacity:1,offset:.08},{opacity:1,offset:.91},{opacity:0}],3.44,at-.18);
- run($('dial'),[{transform:'scale(.74)'},{transform:'scale(1.026)',offset:.088},{transform:'scale(1)',offset:.15},{transform:'scale(1)',offset:.91},{transform:'scale(.82)'}],3.44,at-.18);
- run($('sweep'),[{strokeDashoffset:'0px'},{strokeDashoffset:'691.15px'}],3,at);
- [...$('numbers').children].forEach((el,i)=>{
-  run(el,[
-   {transform:'translateY(12%) scale(.72)',opacity:0},
-   {transform:'translateY(-1%) scale(1.035)',opacity:1,offset:.19},
-   {transform:'translateY(0) scale(1)',opacity:1,offset:.31},
-   {transform:'translateY(0) scale(.98)',opacity:1,offset:.8},
-   {transform:'translateY(-10%) scale(.82)',opacity:0}
-  ],1,at+i);
-  run(document.querySelectorAll('.meter s')[2-i],[{opacity:1},{opacity:.2}],.16,at+i+.76);
- });
- run(grid,[{opacity:1},{opacity:.47,offset:.11},{opacity:.47,offset:.88},{opacity:1}],3.56,at-.3)
-}
-function moveCard(el,start,end,path,plan,delay,target,order){
- const reveal=plan.countAt!==null;
- const height=rand(.1,1),tilt=rand(-1,1),depth=rand(-1,1);
- const routeEnd=reveal?rand(2.71,3.02):rand(3.81,4.33);
- const duration=routeEnd-delay,frames=[];
- const tx=end[0]-start[0],ty=end[1]-start[1];
- const format=(x,y,z,a,b,c)=>'translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) perspective(760px) rotateZ('+a.toFixed(2)+'deg) rotateY('+b.toFixed(2)+'deg) rotateX('+c.toFixed(2)+'deg) scale('+z.toFixed(4)+')';
- if(plan.fly){
-  for(let j=0;j<=76;j++){
-   const t=j/76,air=smooth(t/.16)*smooth((.93-t)/.23);
-   const u=Math.min(1,Math.max(0,(t-.024)/.9));
-   const phase=(u-Math.sin(u*2*Math.PI)*.104)*4;
-   const [x,y]=spline(path,phase);
-   const angle=air*(tilt*13+Math.sin(t*14+depth*5)*8);
-   const bank=air*(depth*17+Math.cos(t*17)*7);
-   const bob=t>.92?Math.sin((t-.92)*Math.PI*25)*Math.exp(-(t-.92)*32):0;
-   const zoom=1+air*(-.33+.31*height+.035*Math.sin(t*12+tilt*4))+.045*Math.sin(Math.PI*smooth(t/.13))-.046*bob;
-   frames.push({transform:format(x-start[0],y-start[1]-air*(5+height*9)+3*bob,zoom,angle,bank+(reveal?180*smooth((t-.31)/.22):0),air*Math.sin(t*12+height*5)*13),offset:(delay+t*duration)/plan.total})
-  }
- }
- if(reveal){
-  const offset=plan.openAt+order;
-  el.insertAdjacentHTML('beforeend',back);
-  const cover=el.lastElementChild;
-  const hiddenAt=plan.fly?delay+duration*.42:0;
-  const endFlip=offset+(plan.fly?.21:.1);
-  run(cover,[{opacity:0},{opacity:1,offset:.035/(endFlip-hiddenAt)},{opacity:1,offset:1-.04/(endFlip-hiddenAt)},{opacity:0}],endFlip-hiddenAt,hiddenAt);
-  if(plan.fly){
-   const flip=[[0,180,0,1],[.13,150,-4,1.035],[.21,90,-8,1.05],[.33,15,-4,1.046],[.414,-5,1,1.005],[.53,0,0,1]];
-   for(const [t,angle,y,z] of flip)frames.push({transform:format(tx,ty+y,z,0,angle,0),offset:(offset+t)/plan.total});
-  }else{
-   const label=el.querySelector('.name');
-   const finalName=state.seats[target];label.textContent=finalName;
-   run(label,[{opacity:0},{opacity:1}],.26,offset)
-  }
- }
- if(frames.length){
-  el.style.zIndex=Math.round(100*height)+2;
-  frames.unshift({transform:format(0,0,1,0,0,0),offset:0});
-  frames.push({transform:format(tx,ty,1,0,0,0),offset:1});
-  run(el,frames,plan.total)
- }
-}
+document.addEventListener('visibilitychange',playbackVisibility);
 async function scatter(ids,targets,preview){
- const list=cells(),area=grid.getBoundingClientRect(),w=area.width,h=area.height;
- const coords=list.map(el=>{const r=el.getBoundingClientRect();return [r.x-area.x+r.width/2,r.y-area.y+r.height/2]});
- const halfWidth=list[0].offsetWidth*.5,halfHeight=list[0].offsetHeight*.5;
- const keys=coords.map((_,i)=>i);
- const passes=[shuffled(keys),shuffled(keys),shuffled(keys)];
- const cols=columns(state.paired),rows=list.length/cols;
- const plan=schedule(useMotion,settings.reveal,rows);
- const occupiedRows=[...new Set(ids.map(i=>Math.floor(i/cols)))].sort((a,b)=>b-a);
+ const plan=schedule(state.seats.length/columns(state.paired),ids.length);
  let output;
  try{output=newBus()}catch{}
- if(!plan.total){if(output)score(context,output,context.currentTime,settings.tone,{...plan,rows:1});return}
+ const show={plan,animations:[],index:-1};
  try{
+  const nextPaint=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+  await nextPaint();
+  const cards=show.cards=prepareCards(ids,targets,plan);
+  show.events=statusEvents(cards,plan,preview);
+  plan.accents=show.events.filter(e=>e.group>=0).map(e=>e.time);
   grid.classList.add('mixing');
-  for(const [k,id] of ids.entries()){
-   const start=coords[id],goal=targets[k],end=coords[goal],path=[start];
-   passes.forEach((order,i)=>{
-    let [x,y]=coords[order[id]];
-    if(i===0&&Math.hypot((x-start[0])/w,(y-start[1])/h)<.26){x=x>w*.5?w*.2:w*.8}
-    const nx=(x-w/2)*.9+w/2+rand(-.35,.35)*halfWidth;
-    const ny=h<halfHeight*4?h/2+rand(-1,1)*halfHeight:(y-h/2)*.94+h/2+rand(-.38,.38)*halfHeight;
-    path.push([nx,ny]);
-   });
-   path.push(end);
-   const spot=useMotion?goal:id,row=occupiedRows.indexOf(Math.floor(spot/cols));
-   const order=plan.wave*(.86*row/Math.max(1,occupiedRows.length-1)+.14*(spot%cols)/(cols-1));
-   moveCard(list[id],start,end,path,plan,rand(0,.21),useMotion?goal:ids[targets.indexOf(id)],order)
+  const options={duration:plan.total*1000,fill:'both',easing:'linear'};
+  if(!reduced.matches){
+   const zoom=innerWidth>760?'scale(1.037)':'scale(1.012)';
+   show.animations.push($('room').animate([{transform:'none',easing:'ease-out'},
+    {transform:zoom,offset:.045},{transform:zoom,offset:.967,easing:'ease-in-out'},{transform:'none'}],options))
   }
-  if(settings.reveal)makeDial(plan);
-  run($('progress'),[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],plan.total);
-  const timeline=document.timeline.currentTime;
-  for(const a of flights)if(timeline!==null)a.startTime=timeline;
-  if(output)score(context,output,context.currentTime+.012,settings.tone,plan);
-  await Promise.all(flights.map(a=>a.finished))
+  for(let i=0;i<cards.length;i++){
+   if(i%12===0)await nextPaint();
+   const c=cards[i],a=c.card.animate(c.frames,options);
+   c.flight=a;a.pause();a.currentTime=0;show.animations.push(a)
+  }
+  show.clock=$('progress').animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],options);
+  show.animations.push(show.clock);
+  // Let the last cue settle, then clear space for the normal controls.
+  for(const el of [$('roundBar'),hint,$('progress'),$('shuffle').querySelector('span')]){
+   show.animations.push(el.animate([{opacity:1},{opacity:0}],{
+    delay:options.duration-245,duration:245,fill:'forwards',easing:'ease-in'
+   }))
+  }
+  activeShow=show;
+  window.addEventListener('resize',show.resize=()=>fitFlight(show));
+  const start=document.timeline.currentTime;
+  for(const a of show.animations){
+   if(start!==null)a.startTime=start+100;
+   else{a.currentTime=0;a.play()}
+  }
+  updateStage(show);
+  if(output)try{score(context,output,context.currentTime+.115,settings.tone,plan)}catch{}
+  if(document.hidden)playbackVisibility();
+  await Promise.all(show.animations.map(a=>a.finished));
+
  }finally{
-  for(const a of flights)a.cancel();flights=[];grid.classList.remove('mixing');$('clockFace').classList.remove('active')
+  activeShow=null;clearTimeout(show.timer);
+  if(show.resize)window.removeEventListener('resize',show.resize);
+
+  show.animations.forEach(a=>a.cancel());
+  grid.classList.remove('mixing');grid.querySelectorAll('.spin').forEach(el=>el.remove());
+  $('phase').textContent='';
+ }
+}
+function finishReveal(){
+ const duration=reduced.matches?180:520,easing='cubic-bezier(.22,.78,.25,1)';
+ // Only the chair and surrounding controls fade. Names are immediately interactive.
+ for(const seat of cells()){
+  if(seat.classList.contains('empty'))seat.animate([{opacity:.35},{opacity:1}],{duration,easing});
+  else if(!seat.classList.contains('fixed'))seat.classList.add('revealed')
+ }
+ for(const [el,wait] of [[$('roundBar'),0],[$('shuffle').querySelector('span'),20],[hint,85]]){
+  el.animate([{opacity:0,transform:'translateY('+(reduced.matches?0:5)+'px)'},{opacity:1,transform:'none'}],
+   {duration,delay:wait,easing,fill:'backwards'})
  }
 }
 
 
-const defaultRoster={title:'高三（4）班',paired:false,locked:[],seats:[
+;
+const oldOriginal={title:'高三（4）班',paired:false,locked:[5],seats:[
 '','','','','','翟世康',
 '覃昊铭','周皓博','谢馨彤','莫丽莉','苏一然','李秋莹',
 '奚耀珺','叶轩奇','杨卉欣','罗雅','苏茂源','冯俊儒',
@@ -681,55 +989,64 @@ const defaultRoster={title:'高三（4）班',paired:false,locked:[],seats:[
 '谢宝莉','钟杰','李致远','庞文瀚','刘依凡','罗高祥',
 '申子涵','凌少敏','龚悦洋','吴嘉棋','谭颜颜','方浩宇'
 ]};
-const shareBase='https://nn29-campus.github.io/battle-college/seating/';
-function sharedRoster(token){
+const initial={title:'高三（4）班',paired:false,locked:[5],seats:[
+"","","","","","翟世康",
+"卢青皓","杨卉欣","唐钰彬","谢宝莉","卢俊诚","李秋莹",
+"冯俊儒","谢馨彤","龙梓童","罗高祥","方浩宇","奚耀珺",
+"庞文瀚","申子涵","喻恩瑄","李致远","欧林海","苏一然",
+"莫丽莉","周庭安","苏茂源","刘思睿","钟杰","黄依琳",
+"龚悦洋","谭颜颜","覃昊铭","凌少敏","李雅婷","吴嘉棋",
+"周皓博","罗雅","刘依凡","叶轩奇","莫武昌","陈家庆"
+]};
+const pinnedName=initial.seats[5];let storageKey='seats.classroom.v1',isSnapshot=false;
+if(location.hash.startsWith('#s-')){
  try{
+  const token=location.hash.slice(3);
   if(token.length>16000)throw Error();
-  const binary=atob(token.slice(2).replaceAll('-','+').replaceAll('_','/'));
-  const obj=JSON.parse(new TextDecoder().decode(Uint8Array.from(binary,ch=>ch.charCodeAt(0))));
-  const {title,paired,seats,locked,pinnedName}=obj,cols=paired?7:6;
-  if(typeof title!=='string'||!title.trim()||title.length>32||typeof paired!=='boolean'||!Array.isArray(seats)||!seats.some(Boolean)||seats.length%cols||seats.length>126||!seats.every(n=>typeof n==='string'&&[...n].length<=12)||!Array.isArray(locked)||typeof pinnedName!=='string')throw Error();
-  let h=5381;for(const ch of token)h=((h*33)^ch.codePointAt(0))>>>0;
-  return {initial:{title,paired,cols,seats,locked:[...new Set(locked.filter(i=>Number.isInteger(i)&&i>=0&&!!seats[i]))]},pinnedName,storageKey:'seats.shared.'+token.length+'.'+h.toString(36),isSnapshot:true};
- }catch{
-  alert('分享链接不完整或浏览器无法读取，已改为显示本机默认名单。');return null
- }
+  const bytes=Uint8Array.from(atob(token.replaceAll('-','+').replaceAll('_','/')),x=>x.charCodeAt(0));
+  const {title,paired,seats,locked}=JSON.parse(new TextDecoder().decode(bytes));
+  const cols=paired?7:6;
+  if(typeof title!=='string'||!title.trim()||title.length>32||typeof paired!=='boolean'||!Array.isArray(seats)||!seats.some(Boolean)||seats.length%cols||seats.length>126||!seats.every(n=>typeof n==='string'&&[...n].length<=12)||!Array.isArray(locked))throw Error();
+  Object.assign(initial,{title,seats,paired,cols,locked:[...new Set(locked.filter(i=>Number.isInteger(i)&&i>=0&&!!seats[i]))]});
+  storageKey+='.snapshot.'+token;isSnapshot=true;
+ }catch{alert('无法读取分享的座位表，已打开本机班级。请重新复制完整链接。')}
 }
-const sharedToken=location.hash.startsWith('#s-')?location.hash.slice(1):'';
-const shared=sharedToken?sharedRoster(sharedToken):null;
-const initial=shared?shared.initial:defaultRoster;
-const pinnedName=shared?shared.pinnedName:defaultRoster.seats[5],storageKey=shared?shared.storageKey:'seats.classroom.v1',isSnapshot=!!shared;
 window.addEventListener('hashchange',()=>location.reload());
+
+
 const tints=Array(9).fill('#bdbdc3');
 const labels=['第一组','第二组','第三组','第四组','第五组','第六组'];
 const pairLabels=[...labels.slice(0,3),'单列'];
 const columns=paired=>paired?7:6;
 const key=storageKey;
-let state=structuredClone(initial),records=[],selected=-1,locking=false,running=false,skip=false,hintTimer,stored=true;
-const grid=$('grid'),hint=$('hint'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let savedLayout=false;
-try{const data=JSON.parse(localStorage.getItem(key));if(data?.state?.seats?.length){state=data.state;records=data.records||[];savedLayout=true}}catch{}
-let useMotion=true;
-try{useMotion=localStorage.getItem(key+'.motion')!=='off'}catch{}
-$('motion').checked=useMotion;
-$('motion').onchange=()=>{useMotion=$('motion').checked;try{localStorage.setItem(key+'.motion',useMotion?'on':'off')}catch{}help()};
-function reserved(s=state){
- const slot=columns(s.paired)-1;
- return pinnedName&&s.seats[slot]===pinnedName?slot:-1
+let state=structuredClone(initial),records=[],locking=false,running=false,hintTimer,stored=true;
+const grid=$('grid'),hint=$('hint'),reduced={matches:false};
+try{reduced.matches=localStorage.getItem('classroom.motion')==='soft'}catch{}
+function syncMotion(){
+ document.documentElement.classList.toggle('softMotion',reduced.matches);
+ $('motionMode').textContent=reduced.matches?'轻柔动效 · 点击切换为完整动效':'完整动效 · 点击切换为轻柔动效'
 }
-function pin(s,mapping){
- if(!pinnedName)return;
+syncMotion();
+$('motionMode').onclick=()=>{
+ reduced.matches=!reduced.matches;syncMotion();
+ try{localStorage.setItem('classroom.motion',reduced.matches?'soft':'full')}catch{}
+ message(reduced.matches?'已切换为轻柔动效':'已开启完整动效，长按名片试试',[],2000)
+};
+const layoutRevision='1218-single';
+let savedLayout=false, previous=null, beforeUpdate=null, needsUpdate=false;
+try{const data=JSON.parse(localStorage.getItem(key));if(data?.state?.seats?.length){state=data.state;records=data.implemented||[];savedLayout=true;
+ beforeUpdate=data.beforeUpdate||null;needsUpdate=!isSnapshot&&data.layoutRevision!==layoutRevision}}catch{}
+// The original back-right seat is a normal lock. Only carry that corner
+// across a change of layout when its occupant is still locked there.
+function carryCorner(s,mapping,index){
  const dest=columns(s.paired)-1;
- const from=s.seats[dest]===pinnedName?dest:s.seats.indexOf(pinnedName);
- if(from<0)return;
- if(from!==dest){
-  [s.seats[dest],s.seats[from]]=[s.seats[from],s.seats[dest]];
-  if(mapping)[mapping[dest],mapping[from]]=[mapping[from],mapping[dest]];
-  s.locked=s.locked.map(i=>i===from?dest:i===dest?from:i)
- }
- if(!s.locked.includes(dest))s.locked.push(dest)
+ const from=mapping.indexOf(index);
+ if(from<0||from===dest)return;
+ for(const list of [s.ids,s.seats,mapping])[list[dest],list[from]]=[list[from],list[dest]];
+ s.locked=s.locked.map(i=>i===from?dest:i===dest?from:i);
 }
 function reflow(s,paired){
+ const corner=(s.cols||columns(s.paired))-1,keepCorner=s.seats[corner]===pinnedName&&s.locked.includes(corner);
  const old=s.seats,occupied=old.flatMap((n,i)=>n?[i]:[]),cols=columns(paired);
  s.spaces??={};
  s.spaces[s.cols||6]=old.flatMap((n,i)=>n?[]:[i]);
@@ -741,33 +1058,50 @@ function reflow(s,paired){
   const index=occupied[j++];mapping[i]=index;output[i]=old[index];
   if(s.locked.includes(index))locks.push(i)
  }
- s.seats=output;s.locked=locks;s.cols=cols;s.paired=paired;pin(s,mapping);return mapping
+ if(s.ids)s.ids=output.map((name,i)=>name?s.ids[mapping[i]]:null);
+ s.seats=output;s.locked=locks;s.cols=cols;s.paired=paired;if(keepCorner)carryCorner(s,mapping,corner);return mapping
 }
-function migrate(s){if(s.paired&&s.cols!==7)reflow(s,true);pin(s)}
-migrate(initial);migrate(state);for(const r of records)migrate(r.snapshot);
-if(((!savedLayout&&!isSnapshot)||location.hash==='#double')&&!state.paired)reflow(state,true);
+function migrate(s){if(!s.ids)assignIdentities(s);if(s.paired&&s.cols!==7)reflow(s,true)}
+assignIdentities(initial,state.ids?state:null);migrate(initial);if(!savedLayout)state=structuredClone(initial);else if(!state.ids)assignIdentities(state,initial);migrate(state);for(const r of records)migrate(r.snapshot);
+
+function identicalLayout(a,b){
+ return samePlan(a,b)&&a.locked.length===b.locked.length&&a.locked.every(i=>b.locked.includes(i))
+}
+if(!isSnapshot){
+ assignIdentities(oldOriginal,initial);
+ const roster=s=>s.seats.filter(Boolean).sort().join('\n');
+ if(needsUpdate&&state.title===initial.title&&roster(state)===roster(initial)){
+  // Keep local changes recoverable. Archives never enter the official rotation.
+  if(!identicalLayout(state,oldOriginal)&&!identicalLayout(state,initial)&&
+     !records.some(r=>identicalLayout(state,r.snapshot)))beforeUpdate=structuredClone(state);
+  const lockedIds=new Set(state.locked.map(i=>state.ids[i]));
+  state=structuredClone(initial);
+  state.locked=state.ids.flatMap((id,i)=>id&&lockedIds.has(id)?[i]:[]);
+  persist()
+ }
+}else $('original').lastChild.textContent='调出分享时的座位表';
+if(location.hash==='#double'&&!state.paired)reflow(state,true);
+
 function persist(){
- pin(state);
- try{localStorage.setItem(key,JSON.stringify({state,records}));stored=true}catch{stored=false}
+
+ try{localStorage.setItem(key,JSON.stringify({state,implemented:records,layoutRevision,beforeUpdate}));stored=true}catch{stored=false}
+ return stored
 }
-function remember(action){
- records.unshift({action,at:Date.now(),snapshot:structuredClone(state)});records.length=Math.min(records.length,20);
-}
+function remember(){previous=structuredClone(state)}
 function count(s=state){return s.seats.filter(Boolean).length}
 function button(text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;return b}
 function message(str,actions=[],timeout=0){
  clearTimeout(hintTimer);hint.replaceChildren(str,...actions.map(a=>button(...a)));if(timeout)hintTimer=setTimeout(help,timeout)
 }
 function help(){
- if(locking)message('轻点锁定或解锁 · 已锁定 '+state.locked.length+' 个',state.locked.some(i=>i!==reserved())?[['解除普通锁定',()=>{state.locked=[];persist();draw()}],['完成',()=>setLock(false)]]:[['完成',()=>setLock(false)]]);
- else if(selected>=0)message('再选一个座位进行交换',[['取消',()=>{selected=-1;draw()}]]);
- else message(stored?'长按拖动，或点选两个座位互换':'浏览器无法保存，请在离开前导出座位表',[['预览动画',()=>shuffle(true)]])
+ if(locking)message('轻点固定或解锁 · 已锁定 '+state.locked.length+' 个',state.locked.length?[['全部解锁',()=>{state.locked=[];persist();draw()}],['完成',()=>setLock(false)]]:[['完成',()=>setLock(false)]]);
+ else message(stored?'V13 · 长按名片拖动换座':'浏览器无法保存，请在离开前导出座位表',[['预览完整动画',()=>shuffle(true)]])
 }
-function setLock(v){if(running)return;locking=v;selected=-1;draw()}
+function setLock(v){if(running||locking===v)return;const b=$('lock'),start=getComputedStyle(b).backgroundColor;locking=v;draw();lockTransition(b,start,v)}
 function draw(){
- const {title,seats,paired,locked}=state;
+ statusLine();const {title,seats,paired,locked}=state;
  $('className').textContent=title;document.title=title+' · 班级座位表';
- $('stats').innerHTML=count()+' 人<b></b><span>'+seats.length+' 个座位</span><b></b>'+(seats.length-count())+' 个空位';
+ $('stats').innerHTML=count()+' 人<b></b><span>'+(seats.length-count())+' 个空位</span><b></b>固定 '+locked.length+' 人';
  const cols=columns(paired),rows=seats.length/cols;
  $('app').classList.toggle('dense',rows>7);
  $('app').classList.toggle('shortPair',paired&&rows<=5);
@@ -775,26 +1109,26 @@ function draw(){
  $('room').classList.toggle('pair',paired);
  document.querySelector('.segment').classList.toggle('paired',paired);
  $('single').setAttribute('aria-pressed',!paired);$('double').setAttribute('aria-pressed',paired);
- $('lock').setAttribute('aria-pressed',locking);
- $('lock').querySelector('span').textContent=locking?'完成锁定':locked.length?'已锁定 '+locked.length:'锁定座位';
- $('lock').setAttribute('aria-label',locking?'完成锁定':'锁定座位');
+ $('lock').setAttribute('aria-pressed',locking);$('app').classList.toggle('locking',locking);
+ $('lock').querySelector('span').textContent=locking?'完成固定':'固定座位';
+ $('lock').title=locking?'完成固定':'固定座位';$('lock').setAttribute('aria-label',locking?'完成固定':'固定座位');
  const groups=paired?pairLabels:labels;
- $('groups').innerHTML=groups.map(n=>'<span>'+n+'</span>').join('');
+ $('groups').innerHTML=groups.map(n=>'<span>'+n+'<b></b></span>').join('');
  grid.replaceChildren();let parent=grid;
  seats.forEach((name,i)=>{
   const col=i%cols,group=Math.floor(col/(paired?2:1));
   if(paired&&col===6)parent=grid;
   else if(paired&&col%2===0){parent=document.createElement('div');parent.className='desk';grid.append(parent)}
   const fixed=locked.includes(i);
-  const el=button('',()=>tap(i));el.className='seat'+(name?'':' empty')+(selected===i?' chosen':'')+(fixed?' fixed':'');
+  const el=button('',()=>seatAction(i));el.className='seat'+(name?'':' empty')+(fixed?' fixed':'');
   el.style.setProperty('--tint',tints[paired?group*2:group]);
   el.dataset.index=i;
-  const label=(name||'空位');el.title=label+(i===reserved()?'（固定在最后一排）':fixed?'（已锁定）':'');
+  const label=(name||'空位');el.title=label+(fixed?'（已锁定）':'');
   el.setAttribute('aria-label',groups[group]+' 第'+Math.ceil((seats.length-i)/cols)+'排 '+(paired&&col!==6?(col%2?'右侧 ':'左侧 '):'')+el.title);
-  el.setAttribute('aria-pressed',locking?fixed:selected===i);
+  if(locking)el.setAttribute('aria-pressed',fixed);
   const span=document.createElement('span');span.className='name';span.textContent=label;el.append(span);
   if([...name].length>=4){span.style.fontSize='min(1em, '+(90/[...name].length)+'cqw)';span.style.setProperty('--length',[...name].length)}
-  if(fixed){const mark=document.createElement('i');mark.innerHTML=icon(i===reserved()?'pin':'lock');el.append(mark)}
+  if(fixed){const mark=document.createElement('i');mark.innerHTML=icon('lock');el.append(mark)}
   parent.append(el)
  });
  help()
@@ -802,7 +1136,7 @@ function draw(){
 function cells(){return [...grid.querySelectorAll('.seat')]}
 function moveLayout(paired){
  if(running||state.paired===paired)return;
- const prev=cells().map(el=>el.getBoundingClientRect()),mapping=reflow(state,paired);selected=-1;draw();persist();
+ remember();const prev=cells().map(el=>el.getBoundingClientRect()),mapping=reflow(state,paired);draw();persist();
  if(!reduced.matches)cells().forEach((el,i)=>{
   const a=prev[mapping[i]],b=el.getBoundingClientRect();if(!a)return;
   el.animate([{transform:'translate('+(a.left-b.left+(a.width-b.width)/2)+'px,'+(a.top-b.top+(a.height-b.height)/2)+'px) scaleX('+a.width/b.width+')'},{transform:'none'}],{duration:490,easing:'cubic-bezier(.2,.93,.26,1.08)'})
@@ -810,80 +1144,42 @@ function moveLayout(paired){
 }
 $('single').onclick=()=>moveLayout(false);$('double').onclick=()=>moveLayout(true);
 $('lock').onclick=()=>setLock(!locking);
-function tap(i,drop=null){
+function seatAction(i){
  if(running)return;
- if(i===reserved())return message(pinnedName+' 固定在'+(state.paired?'单列最后一排':'最后一排最右侧'),[],2200);
- const j=selected,fix=state.locked.includes(i),seats=state.seats;
- if(locking){
-  if(!seats[i])return message('随机排座会自动保留空位',[],1700);
-  state.locked=fix?state.locked.filter(n=>n!==i):[...state.locked,i];persist()
- }else if(fix)return message('此座位已锁定',[['解锁',()=>{state.locked=state.locked.filter(n=>n!==i);persist();draw()}]],3000);
- else if(i===j)selected=-1;
- else if(j<0)selected=i;
- else{
-  selected=-1;
-  if(seats[i]||seats[j]){
-   remember(drop?'拖动换座':'手动换座');[seats[i],seats[j]]=[seats[j],seats[i]];persist();draw();
-   const list=cells();if(!reduced.matches)for(const [a,b] of [[i,j],[j,i]]){
-    const u=list[a].getBoundingClientRect(),v=drop&&a===i?drop:list[b].getBoundingClientRect();
-    list[a].animate([{transform:'translate('+(v.x-u.x)+'px,'+(v.y-u.y)+'px)',zIndex:3},{transform:'translate(0,0)',zIndex:3}],{duration:440,easing:'cubic-bezier(.2,.84,.26,1.1)'})
-   }
-   return undoPrompt('已交换座位')
-  }
+ if(!locking){
+  if(state.locked.includes(i))message('座位已固定，可在「固定座位」中解锁',[],2000);
+  else message('长按同学的名片，拖到目标座位再松开',[],1800);
+  return;
  }
- draw();cells()[i].focus({preventScroll:true})
+ if(!state.seats[i])return message('空位会自动保留',[],1700);
+ state.locked=state.locked.includes(i)?state.locked.filter(x=>x!==i):[...state.locked,i];
+ persist();draw();
+ const el=cells()[i];el.focus({preventScroll:true});pressFeedback(el);
 }
 function restore(s){
- locking=false;selected=-1;state=structuredClone(s);persist();draw()
+ locking=false;state=structuredClone(s);persist();draw()
 }
 function undoPrompt(str){
- message(str, [['撤销',()=>{if(records.length)restore(records.shift().snapshot)}]],8500)
+ message(str, [['撤销',undoChange]],6500)
 }
 function randomBelow(n){
  const v=new Uint32Array(1),limit=4294967296-4294967296%n;
  do{crypto.getRandomValues(v)}while(v[0]>=limit);return v[0]%n
 }
 function shuffled(ids){
- const p=ids.slice();
+ const p=ids.slice();if(p.length<2)return p;
  do{
   for(let i=p.length-1;i>0;i--){const j=randomBelow(i+1);[p[i],p[j]]=[p[j],p[i]]}
  }while(p.every((v,i)=>v===ids[i]));
  return p
 }
 function smooth(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
-let flightStart=0;
-async function shuffle(preview=false){
- if(running){if(performance.now()-flightStart>650)finishFlights();return}
- const ids=state.seats.map((n,i)=>n&&!state.locked.includes(i)?i:-1).filter(i=>i>=0);
- if(!preview&&ids.length<2){message('至少需要两位未锁定的同学才能排座',[],3000);return}
- locking=false;selected=-1;draw();running=true;skip=false;flightStart=performance.now();
- const targets=preview?ids:shuffled(ids),dest=state.seats.slice();ids.forEach((id,i)=>dest[targets[i]]=state.seats[id]);
- $('app').classList.add('playing');syncOptions();
- const btn=$('shuffle');btn.classList.add('busy');btn.querySelector('i').innerHTML=icon('stop');btn.querySelector('span').textContent=preview?'结束预览':settings.reveal?'立即揭晓':'跳过动画';
- message(preview?'正在预览动画，座次保持不变':'正在为 '+ids.length+' 位同学随机排座…');
- $('room').setAttribute('aria-busy','true');
- try{
-  const moving=ids.concat(state.locked);
-  await scatter(moving,targets.concat(state.locked),preview);
-  if(!preview){remember('随机排座');state.seats=dest;persist()}
- }finally{
-  running=false;$('app').classList.remove('playing');syncOptions();btn.classList.remove('busy');btn.querySelector('i').innerHTML=icon('shuffle');btn.querySelector('span').textContent='随机排座';$('room').removeAttribute('aria-busy');draw()
- }
- if(preview)message('预览结束，座次未变',[['再次预览',()=>shuffle(true)]],3500);
- else undoPrompt('排座完成'+(state.locked.length?'，已保留 '+state.locked.length+' 个锁定座位':''))
-}
-$('shuffle').onclick=()=>shuffle(false);
-document.addEventListener('keydown',e=>{
- if(e.key!=='Escape'||document.querySelector('dialog[open]'))return;
- if(running){skip=true;finishFlights()}else if(locking||selected>=0)setLock(false)
-});
-document.querySelectorAll('[data-close]').forEach(el=>el.onclick=()=>el.closest('dialog').close());
 const names=()=>$('students').value.trim().split(/[\s,，、;；]+/u).filter(Boolean);
 function updateCount(){$('count').textContent=names().length+' 人';$('error').textContent=''}
 function openEditor(title){
  if(running)return;
  $('classInput').value=state.title;$('students').value=state.seats.filter(Boolean).join('\n');updateCount();
- $('editor').showModal();if(title)$('classInput').select()
+ present($('editor'));if(title)$('classInput').select()
 }
 $('students').oninput=updateCount;$('editTitle').onclick=()=>openEditor(true);$('roster').onclick=()=>openEditor(false);
 $('clear').onclick=()=>{$('students').value='';updateCount();$('students').focus()};
@@ -894,7 +1190,7 @@ $('form').onsubmit=e=>{
  }
  const before=state.seats.filter(Boolean);$('editor').close();
  if(title===state.title&&JSON.stringify(list)===JSON.stringify(before))return;
- remember('编辑名单');state.title=title;
+ remember();state.title=title;
  if(JSON.stringify(list)!==JSON.stringify(before)){
   const cols=columns(state.paired),size=Math.ceil(n/cols)*cols,old=state.seats;state.spaces={};
   if(n===before.length){let idx=0;state.seats=old.map(v=>v?list[idx++]:'')}
@@ -906,18 +1202,7 @@ $('form').onsubmit=e=>{
    state.seats=next
   }
  }
- locking=false;selected=-1;persist();draw();undoPrompt('已保存班级名单')
-};
-$('history').onclick=()=>{
- if(running)return;
- const box=$('records');box.replaceChildren();
- function entry(s,action,desc){
-  const b=button('',()=>{$('past').close();remember('恢复记录');restore(s);undoPrompt('已恢复座位表')});
-  b.className='item';const info=document.createElement('span');info.textContent=action;
-  const meta=document.createElement('small');meta.textContent=desc+' · '+s.title+' · '+count(s)+' 人';info.append(meta);b.append(info);box.append(b)
- }
- records.forEach(r=>entry(r.snapshot,r.action+'前',new Date(r.at).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'})));
- entry(initial,'原始座位表','初始布局');$('past').showModal()
+ assignIdentities(state,previous);state.locked=previous.locked.map(i=>state.ids.indexOf(previous.ids[i])).filter(i=>i>=0);locking=false;persist();draw();undoPrompt('已保存班级名单')
 };
 function syncFull(){
  const expanded=document.fullscreenElement||document.body.classList.contains('focus');
@@ -933,22 +1218,292 @@ $('full').onclick=async()=>{
  syncFull()
 };
 document.addEventListener('fullscreenchange',syncFull);
-draw()
 
-$('more').onclick=()=>{if(!running)$('extra').showModal()};
+$('more').onclick=()=>{if(!running)present($('extra'))};
 $('extra').addEventListener('click',e=>{if(e.target.closest('.item'))$('extra').close()},true);
 for(const b of document.querySelectorAll('.tools button'))b.title=b.getAttribute('aria-label');
 
-const settings={reveal:true,sound:true,level:36,tone:'bell'};
+;
+// Store the triggering control's position before a menu item can close its parent.
+let triggerRect=null;
+document.addEventListener('click',event=>{
+ const b=event.target.closest('button');
+ triggerRect=b?.getBoundingClientRect()||null;
+},true);
+const dialogSources=new WeakMap();
+function present(d,origin=triggerRect){
+ if(d.open)return;
+ d.showModal();
+ const end=d.getBoundingClientRect();
+ const src=origin?.width?origin:end;
+ const dx=src.left+src.width/2-end.left-end.width/2;
+ const dy=src.top+src.height/2-end.top-end.height/2;
+ const mini='translate3d('+dx+'px,'+dy+'px,0) scale('+Math.min(.63,src.width/end.width)+','+Math.min(.6,src.height/end.height)+')';
+ dialogSources.set(d,mini);
+ if(!d.animate)return;
+ // Hold the first pose until the modal's top layer has painted. This also
+ // avoids losing most of the motion to an expensive backdrop on slow devices.
+ const frames=[
+  {transform:mini,opacity:.06,easing:'cubic-bezier(.3,.1,.35,1)'},
+  {transform:'translate3d('+dx*.26+'px,'+dy*.26+'px,0) scale(.81,.76)',opacity:.95,offset:.42,easing:'cubic-bezier(.14,.68,.22,1)'},
+  {transform:'translate3d(0,0,0) scale(1.046,1.04)',opacity:1,offset:.73,easing:'ease-in-out'},
+  {transform:'translate3d(0,0,0) scale(.994)',opacity:1,offset:.92,easing:'ease-out'},
+  {transform:'translate3d(0,0,0) scale(1)',opacity:1}
+ ];
+ const enter=d.animate(frames,{duration:350,fill:'backwards'});
+ enter.pause();enter.currentTime=0;
+ const children=d.id==='sounds'?[...d.querySelectorAll('.motionLine,.volumePanel,.palette,.audition')]:[];
+ const details=children.map((el,i)=>el.animate([
+  {transform:'translateY(11px) scale(.978)',opacity:0},{transform:'translateY(-1px) scale(1.008)',opacity:1,offset:.8},{transform:'none',opacity:1}
+ ],{duration:215,delay:92+i*28,fill:'backwards',easing:'ease-out'}));
+ for(const a of details){a.pause();a.currentTime=0}
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  for(const a of [enter,...details]){if(d.open&&!d.dataset.leaving)a.play();else a.cancel()}
+ }));
+}
+
+function dismiss(d,after){
+ if(!d.open||d.dataset.leaving)return;
+ d.dataset.leaving='true';
+ const close=()=>{
+  delete d.dataset.leaving;
+  if(d.open)d.close();
+  if(after)after()
+ };
+ if(!d.animate){close();return}
+ d.animate([{transform:'none',opacity:1},{transform:dialogSources.get(d)||'scale(.85)',opacity:0}],
+ {duration:190,easing:'cubic-bezier(.45,0,.8,.35)'}).finished.then(close,close);
+}
+document.querySelectorAll('dialog').forEach(d=>{
+ d.addEventListener('cancel',e=>{e.preventDefault();dismiss(d)});
+ d.addEventListener('keydown',e=>{if(d.dataset.leaving)e.preventDefault()});
+});
+document.querySelectorAll('[data-close]').forEach(el=>el.onclick=()=>dismiss(el.closest('dialog')));
+const repeatWindow=300000;
+let lastShuffleAt=0;
+function markShuffle(){
+ lastShuffleAt=Date.now();
+ try{localStorage.setItem(key+'.lastCompleted',String(lastShuffleAt))}catch{}
+}
+function recentShuffle(){
+ try{
+  const saved=Number(localStorage.getItem(key+'.lastCompleted'));
+  if(Number.isFinite(saved))lastShuffleAt=Math.max(lastShuffleAt,saved)
+ }catch{}
+ const elapsed=Date.now()-lastShuffleAt;
+ return lastShuffleAt>0&&elapsed>=0&&elapsed<repeatWindow;
+}
+function setRunning(value,preview=false){
+ running=value;
+ const btn=$('shuffle');
+ btn.disabled=value;
+ btn.classList.toggle('busy',value);
+ btn.querySelector('span').textContent=value?(preview?'正在预览':'正在排座'):'随机排座';
+ $('app').classList.toggle('playing',value);$('app').classList.toggle('revealing',value);
+ $('room').setAttribute('aria-busy',String(value));
+ for(const node of document.querySelectorAll('#room,#editTitle,.tools,.segment,#approve,#roundBar'))node.inert=value;
+ syncOptions()
+}
+async function shuffle(preview=false,confirmed=false){
+ if(running||document.querySelector('dialog[open]'))return;
+ if(gesture)cancelDrag();
+ const ids=state.seats.flatMap((n,i)=>n&&!state.locked.includes(i)?[i]:[]);
+ if(ids.length<2){message('至少需要两位未固定的同学才能排座',[],3000);return}
+ if(!preview&&!confirmed&&recentShuffle()){
+  present($('repeat'),$('shuffle').getBoundingClientRect());return
+ }
+ locking=false;draw();setRunning(true,preview);
+ const targets=preview?ids:rotationTargets(ids),dest=state.seats.slice(),identities=state.ids.slice();
+ ids.forEach((id,i)=>{dest[targets[i]]=state.seats[id];identities[targets[i]]=state.ids[id]});
+ message('正在准备名片…');
+ let failed=false;
+ try{
+  await scatter(ids,targets,preview);
+  if(!preview){remember();state.seats=dest;state.ids=identities;persist();markShuffle()}
+ }catch(error){
+  failed=true;quiet();console.error('动画播放中断',error);
+ }finally{
+  setRunning(false);draw()
+ }
+ if(failed)message('动画未能完成，已保留原座次。请刷新后重试。');
+ else if(preview)message('预览结束，座次未变',[['再次预览',()=>shuffle(true)]],3500);
+ else if(!stored)help();
+ else message('可长按拖动微调，满意后点「确认实施」',[['撤销',undoChange]]);
+ if(!failed)finishReveal()
+}
+$('shuffle').onclick=()=>shuffle();
+$('again').onclick=()=>dismiss($('repeat'),()=>shuffle(false,true));
+document.addEventListener('keydown',e=>{
+ if(running&&e.key==='Escape'){e.preventDefault();return}
+ if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&locking)setLock(false)
+});
+
+
+;
+// Identities follow people through swaps, reflows and draft edits, including duplicate names.
+function assignIdentities(plan, prior = null) {
+  const byName = new Map();
+  if (prior) prior.seats.forEach((name, index) => {
+    if (!byName.has(name)) byName.set(name, []);
+    byName.get(name).push(prior.ids[index]);
+  });
+  plan.ids = plan.seats.map(name => name ? byName.get(name)?.shift() || crypto.getRandomValues(new Uint32Array(3)).join('-') : null);
+}
+
+function positionMap(plan) {
+  const cols = columns(plan.paired);
+  const rows = plan.seats.length / cols;
+  const positions = new Map();
+  const middle = [];
+  let front = 0;
+  let back = 0;
+  plan.ids.forEach((id, index) => {
+    if (!id) return;
+    const row = rows - Math.floor(index / cols);
+    const direction = Math.sign(rows + 1 - 2 * row);
+    const entry = { row, index, direction };
+    positions.set(id, entry);
+    if (!direction) middle.push(entry);
+    else if (direction > 0) front++;
+    else back++;
+  });
+  // An odd middle row fills the smaller zone first.
+  for (const entry of middle) {
+    entry.direction = front < back ? 1 : -1;
+    if (entry.direction > 0) front++;
+    else back++;
+  }
+  return positions;
+}
+
+function rotationTargets(indices) {
+  if (!records.length) return shuffled(indices);
+  const prior = records.slice(0, 12).map(record => positionMap(record.snapshot));
+  const current = positionMap(state);
+  // Put those who have waited longest first when one side has fewer available desks.
+  const candidates = shuffled(indices).map(source => {
+    const id = state.ids[source];
+    const last = prior[0].get(id);
+    let streak = 0;
+    if (last) for (const round of prior) {
+      if (round.get(id)?.direction !== last.direction) break;
+      streak++;
+    }
+    return {source, last, priority: -(last?.direction || 0) * streak};
+  });
+  candidates.sort((a,b) => b.priority - a.priority);
+  const front = indices.filter(i => current.get(state.ids[i]).direction > 0);
+  const rear = indices.filter(i => current.get(state.ids[i]).direction < 0);
+  const result = new Map();
+  function distribute(students, places, side) {
+    const available = places.length > 1 ? shuffled(places) : places.slice();
+    // Use the seats closest to the middle for unavoidable repeats.
+    students.sort((a,b) => Number(b.last?.direction===side)-Number(a.last?.direction===side));
+    for (const student of students) {
+      const cost = slot => {
+        const {row} = current.get(state.ids[slot]);
+        const distance = student.last?.direction === side ? side * -row : 0;
+        const sameRow = student.last?.row === row ? 3 : 0;
+        return distance + sameRow + (slot===student.source ? 4 : 0) + (student.last?.index===slot ? 6 : 0);
+      };
+      const dest = available.reduce((a,b) => cost(a)<=cost(b) ? a : b);
+      result.set(student.source,dest);
+      available.splice(available.indexOf(dest),1);
+    }
+  }
+  distribute(candidates.slice(0,front.length),front,1);
+  distribute(candidates.slice(front.length),rear,-1);
+  return indices.map(i=>result.get(i));
+}
+
+function samePlan(a,b) {
+  return !!b && a.title===b.title && a.paired===b.paired && a.seats.every((n,i)=>n===b.seats[i] && a.ids[i]===b.ids[i]) && a.seats.length===b.seats.length;
+}
+function statusLine(){
+  const official = samePlan(state,records[0]?.snapshot);
+  $('status').textContent = official ? '已实施 · 第 '+records.length+' 轮' : '待确认';
+  $('status').classList.toggle('approved',official);
+  $('approve').disabled=official;
+  $('approve').querySelector('span').textContent=official?'已实施':'确认实施';
+  $('undo').disabled=!previous;
+  $('ref').textContent=official?'下一轮将前后轮换':records.length?'按第 '+records.length+' 轮前后轮换':'首次排座';
+}
+function askApproval(){
+  if (running || $('approve').disabled) return;
+  const positions=positionMap(state);
+  const baseline=records[0]?.snapshot;
+  const last=baseline?positionMap(baseline):null;
+  let swapped=0,eligible=0;
+  if(last)state.ids.forEach((id,i)=>{
+    if(!id||state.locked.includes(i)||!last.has(id))return;
+    eligible++;
+    if(last.get(id).direction!==positions.get(id).direction)swapped++;
+  });
+  $('roundTitle').textContent='确认实施第 '+(records.length+1)+' 轮？';
+  $('roundInfo').textContent=state.title+' · '+count()+' 人 · 固定 '+state.locked.length+' 人';
+  $('roundHelp').textContent=(eligible?'与上一轮相比，'+eligible+' 位可轮换同学中有 '+swapped+' 位切换了前后区。':'')+'确认后将记入本机的实施记录，作为下一轮排座依据。';
+  present($('approval'));
+}
+function approve(){
+  if (running || !$('approval').open || samePlan(state,records[0]?.snapshot)) return;
+  $('approval').close();
+  const entry={at:Date.now(),snapshot:structuredClone(state)};
+  records.unshift(entry);
+  if(!persist()){
+    records.shift();
+    message('浏览器无法保存实施记录，请检查存储空间后重试。');
+    return;
+  }
+  previous=null;locking=false;draw();
+  message('第 '+records.length+' 轮已实施',[['导出座位表',()=>$('paperButton').click()]],4500);
+}
+function displayHistory(){
+  if(running)return;
+  const container=$('records');
+  container.replaceChildren();
+  $('pastNote').textContent=isSnapshot&&!records.length?'还没有实施记录。':'点击可调出副本。只有确认实施的座次才参与轮换。';
+  function entry(snapshot,title,detail){
+    const item=button('',()=>{
+      $('past').close();remember();restore(snapshot);
+      undoPrompt('已调出'+title);
+    });
+    item.className='item';
+    const label=document.createElement('span');
+    label.textContent=title+' · '+snapshot.title;
+    const meta=document.createElement('small');
+    meta.textContent=detail+' · '+count(snapshot)+' 人 · '+(snapshot.paired?'双人座':'单人座');
+    label.append(meta);item.append(label);container.append(item);
+  }
+  if(!isSnapshot){
+    if(beforeUpdate)entry(beforeUpdate,'更新前的本机座位','本机存档');
+    entry(oldOriginal,'上一版原始座位表','12.18 更新前');
+  }
+  records.forEach(({snapshot,at},i)=>entry(snapshot,'第 '+(records.length-i)+' 轮',new Date(at).toLocaleString('zh-CN')));
+  present($('past'));
+}
+function undoChange(){
+  if(!previous||running)return;
+  const saved=previous;
+  previous=null;
+  restore(saved);
+}
+$('undo').onclick=undoChange;
+$('approve').onclick=askApproval;
+$('accept').onclick=approve;
+$('history').onclick=displayHistory;
+$('original').onclick=()=>{
+  if(running)return;
+  remember();restore(initial);undoPrompt('已调出原始座位表');
+};
+
+;
+const settings={sound:true,level:36,tone:'bell'};
 try{Object.assign(settings,JSON.parse(localStorage.getItem(key+'.show')))}catch{}
+delete settings.reveal;
 const tones={bell:'水晶铃',wood:'木琴',pulse:'电子脉冲'};
 let context=null,master=null,bus=null,listenTimer;
 function syncOptions(){
  try{localStorage.setItem(key+'.show',JSON.stringify(settings))}catch{}
- $('modeButton').querySelector('span').textContent=settings.reveal?'全班揭晓':'直接排座';
- $('modeButton').querySelector('i').innerHTML=icon(settings.reveal?'timer':'shuffle');
- $('ceremony').setAttribute('aria-pressed',settings.reveal);
- $('quick').setAttribute('aria-pressed',!settings.reveal);
  $('audioOn').checked=settings.sound;
  $('level').value=settings.level;$('levelText').textContent=settings.level+'%';
  const on=settings.sound&&settings.level>0;
@@ -959,12 +1514,8 @@ function syncOptions(){
  $('listen').disabled=!on;
  if(master){master.gain.setTargetAtTime(on?settings.level/100:0,context.currentTime,.012)}
 }
-$('modeButton').onclick=()=>{if(!running)$('modes').showModal()};
-$('ceremony').onclick=()=>{settings.reveal=true;syncOptions()};
-$('quick').onclick=()=>{settings.reveal=false;syncOptions()};
-$('rehearse').onclick=()=>{$('modes').close();shuffle(true)};
 $('soundButton').onclick=()=>{
- if(!running){$('sounds').showModal();return}
+ if(!running){present($('sounds'),$('soundButton').getBoundingClientRect());return}
  settings.sound=!(settings.sound&&settings.level>0);
  if(settings.sound&&!settings.level)settings.level=36;
  syncOptions()
@@ -972,14 +1523,44 @@ $('soundButton').onclick=()=>{
 $('audioOn').onchange=()=>{settings.sound=$('audioOn').checked;if(settings.sound&&!settings.level)settings.level=36;syncOptions();if(!settings.sound)stopListen()};
 $('level').oninput=()=>{settings.level=Number($('level').value);settings.sound=settings.level>0;syncOptions();if(!settings.sound)stopListen()};
 document.querySelectorAll('[data-tone]').forEach(b=>b.onclick=()=>{settings.tone=b.dataset.tone;stopListen();syncOptions()});
-function newBus(){
+function prepareAudio(){
  if(!context){
   context=new (window.AudioContext||window.webkitAudioContext)();
   master=context.createGain();master.gain.value=settings.sound?settings.level/100:0;
   master.connect(context.destination);
  }
+}
+// Allocate the output in idle time. Playback still starts only on user action.
+setTimeout(()=>{
+ if(!context&&settings.sound&&settings.level&&!document.hidden){
+  try{prepareAudio();context.suspend().catch(()=>{})}catch{}
+ }
+},180);
+function newBus(){
+ prepareAudio();
  if(context.state!=='running')context.resume().catch(()=>{});
  quiet();bus=context.createGain();bus.connect(master);return bus
+}
+// A soft two-note landing. Start inside the release gesture for touch browsers.
+function dropChime(ctx,out,start,tone){
+ const root=({wood:349.23,bell:392,pulse:329.63})[tone]||392;
+ for(const [delay,ratio,gain,length] of [[0,1,.19,.28],[.046,1.5,.11,.31],[0,.5,.06,.15]]){
+  const at=start+delay,osc=ctx.createOscillator(),env=ctx.createGain();
+  osc.frequency.setValueAtTime(root*ratio*1.035,at);
+  osc.frequency.exponentialRampToValueAtTime(root*ratio,at+.045);
+  env.gain.setValueAtTime(0,at);
+  env.gain.linearRampToValueAtTime(gain,at+.009);
+  env.gain.exponentialRampToValueAtTime(.0001,at+length);
+  osc.connect(env);env.connect(out);
+  osc.start(at);osc.stop(at+length+.01)
+ }
+}
+function playDropSound(){
+ if(!settings.sound||!settings.level)return;
+ try{
+  const out=newBus();
+  dropChime(context,out,context.currentTime+.012,settings.tone)
+ }catch{}
 }
 function quiet(){
  if(!bus)return;
@@ -1014,18 +1595,28 @@ function score(ctx,out,start,tone,plan){
   env.gain.setValueAtTime(.0001,t);env.gain.linearRampToValueAtTime(.105,t+duration*.32);env.gain.exponentialRampToValueAtTime(.0001,t+duration);
   source.connect(filter);filter.connect(env);env.connect(out);source.start(t)
  }
- const {fly,countAt,openAt,wave,rows}=plan;
- if(fly){breeze(0,.98);[392,493.88,587.33,783.99].forEach((hz,i)=>note(.04+i*.075,hz,.68,.115));if(countAt>1.8||openAt>2)breeze(1.52,.86)}
- if(countAt!==null){
-  const step=(openAt-countAt)/3;
-  [523.25,587.33,659.25].forEach((hz,i)=>{
-   note(countAt+i*step,hz,.84,.285);note(countAt+i*step,hz/2,.36,.16)
-  })
+ const {fly,openAt,wave,rows}=plan;
+ if(fly){
+  const startFly=plan.takeoff||0;
+  if(plan.flipSpan){
+   const motif=[293.66,369.99,440,554.37,587.33,739.99];
+   motif.forEach((hz,i)=>note(.27+i*plan.flipSpan/(motif.length-1),hz,.51,.071));
+  }
+  breeze(startFly,.98);[392,493.88,587.33,783.99].forEach((hz,i)=>note(startFly+.04+i*.075,hz,.68,.107));
+  if(openAt>2)breeze(startFly+1.52,.86)
+ }
+ if(plan.landingSpan){
+  const steps=plan.batches.length;
+  for(let i=0;i<steps;i++)note(plan.landingStart+plan.beat*i,[392,440,523.25,587.33,659.25][i%5]*(i%10>=5?1.5:1),.20,.048)
  }
  const notes=[392,493.88,587.33,783.99,987.77,1174.66,1567.98];
- const n=Math.min(rows,7);
- for(let j=0;j<n;j++)note(openAt+wave*j/Math.max(1,n-1),notes[Math.round(j*6/Math.max(1,n-1))],.8,.148);
- [261.63,392,523.25,659.25,783.99].forEach((hz,i)=>note(openAt+wave+i*.047,hz,1.74,.143))
+ const n=wave?Math.min(rows,7):1;
+ const accents=plan.accents||Array.from({length:n},(_,i)=>openAt+wave*i/Math.max(1,n-1));
+ accents.forEach((at,i)=>{
+  const hz=notes[Math.round(i*5/Math.max(1,accents.length-1))];
+  note(at+.08,hz,.84,.117);note(at+.31,hz*1.5,.76,.06)
+ });
+ [261.63,392,523.25,659.25,783.99].forEach((hz,i)=>note(openAt+wave+(plan.takeoff?.46:0)+i*.078,hz,1.74,.143))
 }
 function stopListen(){
  clearTimeout(listenTimer);quiet();$('listen').dataset.active='0';
@@ -1034,7 +1625,7 @@ function stopListen(){
 $('listen').onclick=()=>{
  if(bus&&$('listen').dataset.active==='1'){stopListen();return}
  try{
-  const out=newBus();score(context,out,context.currentTime+.025,settings.tone,{fly:true,countAt:.55,openAt:1.75,wave:.38,rows:4});
+  const out=newBus();score(context,out,context.currentTime+.025,settings.tone,{fly:true,openAt:1.75,wave:.38,rows:4});
   $('listen').querySelector('span').textContent='停止试听';$('listen').querySelector('i').innerHTML=icon('stop');
   $('listen').dataset.active='1';listenTimer=setTimeout(stopListen,3550)
  }catch{$('soundNote').textContent='当前浏览器不支持音频播放，请换浏览器重试。'}
@@ -1042,7 +1633,7 @@ $('listen').onclick=()=>{
 $('sounds').onclose=()=>{if(!running)stopListen()};
 syncOptions()
 
-$('export').onclick=()=>{if(!running)$('out').showModal()};
+;
 function download(blob,ext){
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=state.title+'座位表.'+ext;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
@@ -1051,111 +1642,198 @@ $('csv').onclick=()=>{
  const cols=columns(state.paired);
  const arr=[[state.title,'共'+count()+'人'],state.paired?[...pairLabels.slice(0,3).flatMap(n=>[n+'（左）',n+'（右）']),'单列']:labels];
  for(let i=0;i<state.seats.length;i+=cols)arr.push(state.seats.slice(i,i+cols));
+ arr.push(arr.splice(1,1)[0]);
  const stage=Array(cols).fill('');stage[Math.floor((cols-1)/2)]='讲台';arr.push(stage);
  const text=arr.map(row=>row.map(s=>'"'+(/^[=+@\-\s]/.test(s)?"'":'')+s.replaceAll('"','""')+'"').join(',')).join('\r\n');
  download(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}),'csv')
 };
-$('print').onclick=()=>{$('out').close();window.print()};
-$('png').onclick=()=>{
- $('out').close();
- const {paired,title,seats}=state,cols=columns(paired),canvas=document.createElement('canvas'),w=1440,h=335+seats.length/cols*101;
- canvas.width=w*1.5;canvas.height=h*1.5;
- const c=canvas.getContext('2d');c.scale(1.5,1.5);c.textAlign='center';c.textBaseline='middle';
- function rect(x,y,w,h,r,col){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
- function txt(text,x,y,size,col='#212124',max=1240){c.fillStyle=col;c.font='600 '+size+'px "PingFang SC","Microsoft YaHei",sans-serif';c.fillText(text,x,y,max)}
- rect(0,0,w,h,0,'#f2f2f7');txt(title+'  座位表',720,64,46);txt(count()+' 人   ·   '+(paired?'双人座':'单人座'),720,123,24,'#68686e');
- const cw=paired?162:188,x=j=>paired?104+j*165+Math.floor(j/2)*27:110+j*206;
- (paired?pairLabels:labels).forEach((name,i)=>txt(name,paired?x(i*2)+(i===3?81:163.5):x(i)+94,187,24,'#63636a'));
- seats.forEach((name,i)=>{
-  const j=i%cols,y=217+Math.floor(i/cols)*101;
-  rect(x(j),y,cw,82,15,name?'#fff':'#eaeaf0');
-  if(name)rect(x(j)+cw/2-30,y-3,60,7,5,tints[j]);
-  txt(name||'空位',x(j)+cw/2,y+44,name?31:24,name?'#212124':'#909095',cw-12)
- });
- txt('后门',53,258,21,'#717176');txt('前门',53,h-178,21,'#717176');rect(563,h-95,314,65,16,'#dfdfe5');txt('讲  台',720,h-60,26,'#525257');
- canvas.toBlob(b=>{if(b)download(b,'png');else message('图片保存失败，请尝试打印',[],4000)})
-};
 
-
+;
 let gesture=null,renderTick=0,blockUntil=0;
-function cancelDrag(commit=false){
- const g=gesture;if(!g)return;
- clearTimeout(g.timer);cancelAnimationFrame(renderTick);renderTick=0;
- if(g.active&&commit)dragFrame(true);
- gesture=null;
- if(g.el.hasPointerCapture(g.id))g.el.releasePointerCapture(g.id);
- if(!g.active)return;
- blockUntil=performance.now()+320;
- const box=g.ghost.getBoundingClientRect();
- g.ghost.remove();g.el.classList.remove('held');g.over?.classList.remove('receives','denied');
- document.body.classList.remove('dragging');
- if(commit&&g.over&&g.over!==g.el&&!g.over.classList.contains('fixed')&&g.el.isConnected){
-  selected=g.index;tap(+g.over.dataset.index,box)
- }else{
-  selected=-1;
-  if(g.el.isConnected)draw();
-  if(commit&&g.over?.classList.contains('fixed'))message('这个座位已固定，未交换',[],1800)
- }
+const buttonMotion=new WeakMap();
+function pressFeedback(el){
+ if(!el?.animate)return;
+ buttonMotion.get(el)?.cancel();
+ const soft=el.classList.contains('item')||el.classList.contains('seat');
+ const animation=el.animate([
+  {scale:'1',easing:'ease-out'},
+  {scale:soft?'.958':'.905',offset:.18,easing:'cubic-bezier(.18,.74,.32,1)'},
+  {scale:soft?'1.02':'1.057',offset:.55,easing:'ease-in-out'},
+  {scale:'.985',offset:.8,easing:'ease-out'},
+  {scale:'1'}
+ ],{duration:350});
+ buttonMotion.set(el,animation)
 }
-function dragFrame(last=false){
- const g=gesture;renderTick=0;if(!g?.active)return;
- if(!g.el.isConnected){cancelDrag();return}
- const {x,y}=g;
- if(!last){
-  const d=y<48?-Math.min(14,(48-y)/3):y>innerHeight-48?Math.min(14,(y-innerHeight+48)/3):0;
-  if(d){window.scrollBy(0,d);renderTick=requestAnimationFrame(()=>dragFrame())}
- }
- g.ghost.style.transform='translate3d('+(x-g.width/2)+'px,'+(y-g.height/2-(g.touch?30:8))+'px,0) rotate(-3deg) scale(1.06)';
- const over=document.elementFromPoint(x,y)?.closest('#grid .seat');
+function lockTransition(button,start,on){
+ if(!button.animate)return;
+ const end=on?'#171719':'#ffffff';
+ button.animate([{backgroundColor:start,color:on?'#37373d':'#fff'},
+   {backgroundColor:on?'#96969d':'#a0a0a8',color:on?'#fff':'#222226',offset:.38},
+   {backgroundColor:end,color:on?'#fff':'#37373d'}
+ ],{duration:350,easing:'cubic-bezier(.28,.1,.19,1)'});
+ button.querySelector('i').animate([
+  {transform:'rotate(0deg)'},{transform:'rotate(-16deg) scale(.8)',offset:.25},
+  {transform:'rotate(9deg) scale(1.17)',offset:.62},{transform:'none'}
+ ],{duration:390,easing:'ease-out'})
+}
+
+document.addEventListener('click',e=>{
+ const control=e.target.closest('button,input[type=checkbox]');
+ if(control&&!control.matches('.seat,:disabled'))pressFeedback(control)
+},true);
+function targetAt(g){
+ const over=document.elementFromPoint(g.x,g.y)?.closest('#grid .seat');
+ return over&&over!==g.el?over:null;
+}
+function highlightDrop(g,over){
  if(over===g.over)return;
  g.over?.classList.remove('receives','denied');g.over=over;
- if(over&&over!==g.el){
-  const name=state.seats[over.dataset.index];
-  const locked=over.classList.contains('fixed');
+ const locked=over?.classList.contains('fixed'),name=over&&!locked?state.seats[+over.dataset.index]:'';
+ const preview=g.el.querySelector('.name');
+ preview.textContent=name||'';
+ if(over){
   over.classList.add(locked?'denied':'receives');
-  message(locked?'该座位已锁定':name?'松开与 '+name+' 交换':'松开移到空位')
- }else message('拖到另一个座位，松开换座')
+  if(name&&!reduced.matches)preview.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:175,easing:'ease-out'});
+ }
+ message(locked?'这个座位已固定':name?'松开与 '+name+' 交换':over?'松开移到空位':'拖到另一个座位，松开换座')
+}
+function dragFrame(time){
+ const g=gesture;if(!g?.active)return;
+ if(!g.el.isConnected){cancelDrag();return}
+ const dt=Math.min(34,Math.max(1,time-g.last));g.last=time;
+ const d=g.y<44?-Math.min(13,(44-g.y)/3):g.y>innerHeight-44?Math.min(13,(g.y-innerHeight+44)/3):0;
+ if(d)window.scrollBy(0,d*dt/16);
+ const over=targetAt(g);highlightDrop(g,over);
+ const elapsed=Math.max(0,time-g.born);
+ const rise=reduced.matches?1:smooth(Math.min(1,elapsed/170));
+ let x=g.x+g.gripX,y=g.y+g.gripY-(g.touch?Math.min(52,g.height*.78):10)*rise;
+ if(over&&!over.classList.contains('fixed')){
+  const box=over.getBoundingClientRect();
+  x+=(box.x+box.width/2-x)*.42;
+  if(!g.touch)y+=(box.y+box.height/2-y)*.26
+ }
+ const follow=reduced.matches?1:1-Math.exp(-dt/28);
+ const dx=x-g.cx;
+ g.cx+=dx*follow;g.cy+=(y-g.cy)*follow;
+ const angle=reduced.matches?0:Math.max(-9,Math.min(9,-2+dx*.14));
+ g.angle+=(angle-g.angle)*(1-Math.exp(-dt/53));
+ const s=elapsed/1000;
+ const target=reduced.matches?1.022:1.08;
+ g.scale=target+(g.startScale-target)*Math.exp(-10*s)*(Math.cos(21*s)+10/21*Math.sin(21*s));
+ g.ghost.style.transform='translate3d('+(g.cx-g.width/2)+'px,'+(g.cy-g.height/2)+'px,0) rotate('+g.angle+'deg) scale('+g.scale+')';
+ renderTick=requestAnimationFrame(dragFrame)
 }
 function lift(){
  const g=gesture;
- if(!g||g.active||running||!g.el.isConnected)return;
- g.active=true;selected=-1;grid.querySelector('.chosen')?.classList.remove('chosen');
- const rect=g.el.getBoundingClientRect();
- g.width=rect.width;g.height=rect.height;
- const style=getComputedStyle(g.el.querySelector('.name'));
+ if(!g||g.active||running||locking||!g.el.isConnected||g.el.matches('.fixed,.empty')){cancelDrag();return}
+ g.active=true;
+ const r=g.el.getBoundingClientRect();g.press.cancel();g.el.classList.remove('pressing');
+ g.width=g.el.offsetWidth;g.height=g.el.offsetHeight;g.born=g.last=performance.now();
+ g.cx=r.x+r.width/2;g.cy=r.y+r.height/2;g.angle=0;
+ g.gripX=g.cx-g.x;g.gripY=g.cy-g.y;g.startScale=r.width/g.width;
+ const label=g.el.querySelector('.name'),style=getComputedStyle(label);
  g.ghost=document.createElement('div');g.ghost.className='ghost';g.ghost.textContent=state.seats[g.index];
- Object.assign(g.ghost.style,{width:g.width+'px',height:g.height+'px',fontSize:style.fontSize,writingMode:style.writingMode,textOrientation:style.textOrientation});
- g.ghost.setAttribute('aria-hidden','true');document.body.append(g.ghost);document.body.classList.add('dragging');
- g.el.classList.add('held');g.el.setPointerCapture(g.id);dragFrame()
+ Object.assign(g.ghost.style,{width:g.width+'px',height:g.height+'px',borderRadius:getComputedStyle(g.el).borderRadius,fontSize:style.fontSize,fontWeight:style.fontWeight,letterSpacing:style.letterSpacing,writingMode:style.writingMode,textOrientation:style.textOrientation});
+ const ink=g.ink=document.createElement('span');
+ ink.className='dragInk';ink.setAttribute('aria-hidden','true');ink.textContent=g.ghost.textContent;
+ ink.style.fontSize=style.fontSize;g.ghost.append(ink);
+ const center=' at '+(100*(g.x0-r.left)/r.width)+'% '+(100*(g.y0-r.top)/r.height)+'%)';
+ g.clear='circle(0%'+center;
+ if(!reduced.matches)ink.animate([{clipPath:g.clear},{clipPath:'circle(150%'+center}],{duration:510,easing:'cubic-bezier(.32,.24,.31,1)',fill:'forwards'});
+ else ink.animate([{opacity:0},{opacity:1}],{duration:240});
+ g.ghost.setAttribute('aria-hidden','true');
+ document.body.append(g.ghost);document.body.classList.add('dragging');
+ g.el.classList.add('held');g.el.setPointerCapture(g.id);dragFrame(g.born)
+}
+function place(el,from,arc,g){
+ if(!el||reduced.matches)return;
+ const to=el.getBoundingClientRect();
+ const x=from.x+from.width/2-to.x-to.width/2,y=from.y+from.height/2-to.y-to.height/2;
+ const path=(dx,dy,z,a)=>'translate3d('+dx+'px,'+dy+'px,0) scale('+z+') rotate('+a+'deg)';
+ el.animate([
+ {transform:path(x,y,g?.scale??1,g?.angle??0),zIndex:40,boxShadow:'0 12px 22px #18182925'},
+ {transform:path(x*.36+arc,y*.36-14,.998,arc?2:0),offset:.37,zIndex:40},
+ {transform:path(-x*.016,-y*.012,.982,0),offset:.77,zIndex:40},
+ {transform:path(0,0,1,0),zIndex:40}
+ ],{duration:arc?470:365,easing:'cubic-bezier(.2,.56,.36,1)'});
+ if(g){
+  const ink=g.ink;
+  ink.getAnimations().forEach(a=>a.cancel());
+  el.append(ink);
+  const clear=ink.animate([{clipPath:g.mask},{clipPath:g.clear}],{duration:275,easing:'cubic-bezier(.45,0,.18,1)',fill:'both'});
+  clear.onfinish=clear.oncancel=()=>ink.remove()
+ }
+}
+function cancelDrag(commit=false){
+ const g=gesture;if(!g)return;
+ gesture=null;clearTimeout(g.timer);cancelAnimationFrame(renderTick);
+ const recoil=!g.active&&!reduced.matches&&g.el.isConnected&&getComputedStyle(g.el).transform;
+ g.press.cancel();g.el.classList.remove('pressing');
+ if(recoil&&recoil!=='none'){
+  g.el.animate([{transform:recoil},{transform:'scale(1.018)',offset:.55},{transform:'none'}],
+   {duration:225,easing:'cubic-bezier(.19,.67,.39,1)'})
+ }
+ if(g.el.hasPointerCapture(g.id))g.el.releasePointerCapture(g.id);
+ if(!g.active)return;
+ blockUntil=performance.now()+325;
+ const over=commit?targetAt(g):null;
+ const from=g.ghost.getBoundingClientRect(),other=over?.getBoundingClientRect();
+ g.mask=getComputedStyle(g.ink).clipPath;
+ g.ghost.remove();g.el.classList.remove('held');g.over?.classList.remove('receives','denied');
+ document.body.classList.remove('dragging');
+ if(!g.el.isConnected)return;
+ const i=g.index,j=over?+over.dataset.index:-1;
+ g.el.querySelector('.name').textContent=state.seats[i];
+ if(j>=0&&!running&&!locking&&!state.locked.includes(i)&&!state.locked.includes(j)){
+  remember();
+  for(const arr of [state.seats,state.ids])[arr[i],arr[j]]=[arr[j],arr[i]];
+  persist();draw();
+  playDropSound();
+  const list=cells();place(list[j],from,0,g);
+  if(state.seats[i])place(list[i],other,10);
+  undoPrompt(state.seats[i]?'已交换座位':'已移到空位')
+ }else{
+  place(g.el,from,0,g);
+  if(over?.classList.contains('fixed'))message('这个座位已固定，未交换',[],1800);
+  else help()
+ }
 }
 grid.addEventListener('pointerdown',e=>{
  const el=e.target.closest('.seat');
  if(!el||running||locking||e.button!==0||!e.isPrimary||gesture||el.matches('.empty,.fixed'))return;
  const touch=e.pointerType!=='mouse';
- gesture={id:e.pointerId,touch,el,index:+el.dataset.index,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,timer:setTimeout(lift,touch?290:190)}
+ gesture={id:e.pointerId,touch,el,index:+el.dataset.index,x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,timer:setTimeout(lift,touch?310:260)};
+ el.style.setProperty('--hold',(touch?310:260)+'ms');
+ // A new pointer always owns the card transform, even during a layout change or drop.
+ for(const a of el.getAnimations())if(a.effect?.getKeyframes().some(f=>f.transform||f.scale))a.cancel();
+ el.classList.add('pressing');
+ const scale=reduced.matches?[1,.96,.985,.973]:[1,.865,.977,.922];
+ gesture.press=el.animate(scale.map((v,i)=>({transform:'scale('+v+')',offset:[0,.43,.78,1][i],easing:'cubic-bezier(.37,0,.4,1)'})),
+  {duration:touch?310:260,fill:'both'})
 });
 window.addEventListener('pointermove',e=>{
  const g=gesture;if(!g||e.pointerId!==g.id)return;
  g.x=e.clientX;g.y=e.clientY;
- if(!g.active&&Math.hypot(g.x-g.x0,g.y-g.y0)>7){if(g.touch){cancelDrag();return}else lift()}
- if(g.active&&!renderTick)renderTick=requestAnimationFrame(()=>dragFrame())
+ if(!g.active&&Math.hypot(g.x-g.x0,g.y-g.y0)>8)cancelDrag()
 });
 window.addEventListener('pointerup',e=>{
  if(e.pointerId!==gesture?.id)return;
  gesture.x=e.clientX;gesture.y=e.clientY;
  if(gesture.active)e.preventDefault();cancelDrag(true)
 },true);
-window.addEventListener('pointercancel',e=>{if(e.pointerId===gesture?.id)cancelDrag()});
+for(const name of ['pointercancel','lostpointercapture'])window.addEventListener(name,e=>{if(e.pointerId===gesture?.id)cancelDrag()});
 grid.addEventListener('touchmove',e=>{if(gesture?.active&&e.cancelable)e.preventDefault()},{passive:false});
 grid.addEventListener('contextmenu',e=>{if(e.target.closest('.seat'))e.preventDefault()});
 document.addEventListener('click',e=>{
  if(gesture?.active||(e.detail&&performance.now()<blockUntil&&e.target.closest('#room'))){e.preventDefault();e.stopImmediatePropagation()}
 },true);
-document.addEventListener('keydown',e=>{if(gesture?.active){if(e.key==='Escape')cancelDrag();e.preventDefault();e.stopImmediatePropagation()}},true);
+document.addEventListener('keydown',e=>{if(gesture){if(e.key==='Escape')cancelDrag();e.preventDefault();e.stopImmediatePropagation()}},true);
 window.addEventListener('blur',()=>cancelDrag());
 window.addEventListener('resize',()=>cancelDrag());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelDrag()})
 
+
+;
 const printStyle=document.createElement('style');document.head.append(printStyle);
 function paperPage(){
  const {title,paired,seats}=state,cols=columns(paired),rows=seats.length/cols,vertical=rows>10;
@@ -1165,7 +1843,7 @@ function paperPage(){
  const width=(end-start-(groups.length-1)*aisle)/cols;
  const x=col=>start+col*width+Math.floor(col/(paired?2:1))*aisle;
  const gap=rows>10?6:10,cellHeight=Math.min(121,(H-389-(rows-1)*gap)/rows),gridHeight=rows*cellHeight+(rows-1)*gap;
- const top=230+Math.max(0,H-389-gridHeight)*.37,last=top+gridHeight,ink='#1b1c20',soft='#52535b';
+ const top=181+Math.max(0,H-389-gridHeight)*.37,last=top+gridHeight,ink='#1b1c20',soft='#52535b';
  const fragments=['<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif">'];
  function box(a,b,w,h,r,fill,stroke='none',sw=1.6){
   fragments.push('<rect x="'+a+'" y="'+b+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>')
@@ -1182,8 +1860,8 @@ function paperPage(){
  textAt('共 '+count()+' 人     ·     '+rows+' 排     ·     '+(paired?'三组双人桌 + 单列':'六组单人桌'),W/2,137,23,500,soft);
  groups.forEach((g,i)=>{
   const col=paired?i*2:i,w=paired&&col<6?width*2:width;
-  textAt(g,x(col)+w/2,top-34,24,600);
-  line(x(col),top-11,x(col)+w,top-11,ink,2.6)
+  textAt(g,x(col)+w/2,last+33,24,600);
+  const rule=last+11;line(x(col),rule,x(col)+w,rule,ink,2.6)
  });
  for(let r=0;r<rows;r++){
   const y=top+r*(cellHeight+gap);
@@ -1198,7 +1876,7 @@ function paperPage(){
    else textAt('空位',x(col)+width/2,y+cellHeight/2,Math.min(21,cellHeight*.43),400,'#949499')
   }
  }
- const stageY=last+Math.min(61,(H-last-42)*.44);
+ const stageY=last+110;
  line(start,stageY,W/2-173,stageY,'#85858b');line(W/2+173,stageY,end,stageY,'#85858b');
  box(W/2-150,stageY-30,300,60,8,'#f0f0f2',ink,2);textAt('讲　台',W/2,stageY,28,650);
  fragments.push('</svg>');
@@ -1212,7 +1890,7 @@ function mountPage(){
  $('format').textContent='A4 · '+(vertical?'纵向':'横向')+' · '+count()+' 人';
  $('exportNotice').textContent=''
 }
-$('export').onclick=$('paperButton').onclick=()=>{if(!running){mountPage();$('out').showModal()}};
+$('export').onclick=$('paperButton').onclick=()=>{if(!running){mountPage();present($('out'))}};
 window.addEventListener('beforeprint',mountPage);
 $('print').onclick=()=>{$('out').close();mountPage();setTimeout(()=>window.print(),80)};
 // The PDF uses a 300 dpi print of the same SVG, so offline Chinese fonts render consistently.
@@ -1233,31 +1911,33 @@ function makePDF(jpeg,w,h,vertical){
  put('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+ref+'\n%%EOF\n');
  return new Blob(chunks,{type:'application/pdf'})
 }
-$('pdf').onclick=async()=>{
+for(const type of ['pdf','png'])$(type).onclick=async()=>{
  const {svg,vertical}=paperPage(),img=new Image(),url=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
- $('pdf').disabled=true;$('exportNotice').textContent='正在生成 PDF…';
+ $(type).disabled=true;$('exportNotice').textContent='正在生成…';
  try{
   img.src=url;await img.decode();
   const canvas=document.createElement('canvas');canvas.width=vertical?2480:3508;canvas.height=vertical?3508:2480;
   const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.97));
+  if(type==='png'){const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));download(png,'png');$('exportNotice').textContent='图片已生成，请查看浏览器下载记录。';return}const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.97));
   const pdf=makePDF(new Uint8Array(await blob.arrayBuffer()),canvas.width,canvas.height,vertical);
   download(pdf,'pdf');$('exportNotice').textContent='PDF 已生成，请查看浏览器下载记录。'
- }catch{$('exportNotice').textContent='此浏览器暂时无法下载 PDF，请用“打印”另存为 PDF。'}
- finally{URL.revokeObjectURL(url);$('pdf').disabled=false}
+ }catch{$('exportNotice').textContent='此浏览器暂时无法下载文件，请用“打印”另存为 PDF。'}
+ finally{URL.revokeObjectURL(url);$(type).disabled=false}
 }
 
+;
 $('shareSeat').onclick=()=>{
  if(running)return;
  const {title,paired,seats,locked}=state;
- const content=JSON.stringify({title,paired,seats,locked,pinnedName:reserved()===-1?'':pinnedName});
+ const content=JSON.stringify({title,paired,seats,locked});
  const id=btoa(String.fromCharCode(...new TextEncoder().encode(content))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
- $('shareLink').value=shareBase+'#s-'+id;
- $('copyNote').textContent='之后再换座，请重新生成链接。';$('shareDialog').showModal()
+ $('shareLink').value=location.href.split('#')[0]+'#s-'+id;
+ $('copyNote').textContent=location.protocol==='file:'?'本地文件链接只能在这台电脑使用。发布网页后可以生成跨设备链接。':'之后再换座，请重新生成链接。';present($('shareDialog'))
 };
 $('copy').onclick=async()=>{
  const field=$('shareLink');field.focus();field.select();
  try{await navigator.clipboard.writeText(field.value);$('copyNote').textContent='已复制，可发给班内成员。'}
  catch{try{if(document.execCommand('copy')){$('copyNote').textContent='已复制，可发给班内成员。';return}}catch{}$('copyNote').textContent='链接已选中，请手动复制。'}
 };
-</script></body></html>
+
+;draw();</script></body></html>
