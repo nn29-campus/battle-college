@@ -651,7 +651,7 @@ header #soundButton{grid-column:3;grid-row:1}
 <button class="audition" id="listen"><i data-i="play"></i><span>试听音效</span></button>
 <p id="soundNote" aria-live="polite">音量仅影响本网页。排座时轻点扬声器即可静音。</p>
 </dialog>
-<dialog id="extra"><div class="bar"><h2>更多操作 · V14</h2><button data-close>完成</button></div>
+<dialog id="extra"><div class="bar"><h2>更多操作 · V15</h2><button data-close>完成</button></div>
 <button id="motionMode" class="item"></button>
 <button id="original" class="item"><i data-i="undo"></i>调出 12.18 原始座位表</button>
 <button id="roster" class="item" aria-label="名单管理"><i data-i="people"></i><span>名单管理</span></button>
@@ -989,7 +989,7 @@ const oldOriginal={title:'高三（4）班',paired:false,locked:[5],seats:[
 '谢宝莉','钟杰','李致远','庞文瀚','刘依凡','罗高祥',
 '申子涵','凌少敏','龚悦洋','吴嘉棋','谭颜颜','方浩宇'
 ]};
-const initial={title:'高三（4）班',paired:false,locked:[5],seats:[
+const initial={title:'高三（4）班',paired:false,locked:[5,11],seats:[
 "","","","","","翟世康",
 "卢青皓","杨卉欣","唐钰彬","谢宝莉","卢俊诚","李秋莹",
 "冯俊儒","谢馨彤","龙梓童","罗高祥","方浩宇","奚耀珺",
@@ -1033,18 +1033,9 @@ $('motionMode').onclick=()=>{
  message(reduced.matches?'已切换为轻柔动效':'已开启完整动效，长按名片试试',[],2000)
 };
 const layoutRevision='1218-single';
-let savedLayout=false, previous=null, beforeUpdate=null, needsUpdate=false;
-try{const data=JSON.parse(localStorage.getItem(key));if(data?.state?.seats?.length){state=data.state;records=data.implemented||[];savedLayout=true;
+let lockDefaults=0,savedLayout=false, previous=null, beforeUpdate=null, needsUpdate=false;
+try{const data=JSON.parse(localStorage.getItem(key));if(data?.state?.seats?.length){lockDefaults=data.lockDefaults||0;state=data.state;records=data.implemented||[];savedLayout=true;
  beforeUpdate=data.beforeUpdate||null;needsUpdate=!isSnapshot&&data.layoutRevision!==layoutRevision}}catch{}
-// The original back-right seat is a normal lock. Only carry that corner
-// across a change of layout when its occupant is still locked there.
-function carryCorner(s,mapping,index){
- const dest=columns(s.paired)-1;
- const from=mapping.indexOf(index);
- if(from<0||from===dest)return;
- for(const list of [s.ids,s.seats,mapping])[list[dest],list[from]]=[list[from],list[dest]];
- s.locked=s.locked.map(i=>i===from?dest:i===dest?from:i);
-}
 function reflow(s,paired){
  const corner=(s.cols||columns(s.paired))-1,keepCorner=s.seats[corner]===pinnedName&&s.locked.includes(corner);
  const old=s.seats,occupied=old.flatMap((n,i)=>n?[i]:[]),cols=columns(paired);
@@ -1052,14 +1043,19 @@ function reflow(s,paired){
  s.spaces[s.cols||6]=old.flatMap((n,i)=>n?[]:[i]);
  const total=Math.ceil(occupied.length/cols)*cols,spaces=s.spaces[cols];
  const blanks=new Set(spaces?.length===total-occupied.length&&spaces.every(i=>i<total)?spaces:Array.from({length:total-occupied.length},(_,i)=>i));
+ const reserved=new Map();
+ const second=2*(corner+1)-1;
+ if(keepCorner&&!blanks.has(cols-1))reserved.set(cols-1,corner);
+ if(!isSnapshot&&old[second]==='李秋莹'&&s.locked.includes(second)&&total>=2*cols&&!blanks.has(2*cols-1))reserved.set(2*cols-1,second);
+ const moving=occupied.filter(i=>![...reserved.values()].includes(i));
  const output=Array(total).fill(''),locks=[],mapping=[];let j=0;
  for(let i=0;i<total;i++){
   if(blanks.has(i))continue;
-  const index=occupied[j++];mapping[i]=index;output[i]=old[index];
+  const index=reserved.get(i)??moving[j++];mapping[i]=index;output[i]=old[index];
   if(s.locked.includes(index))locks.push(i)
  }
  if(s.ids)s.ids=output.map((name,i)=>name?s.ids[mapping[i]]:null);
- s.seats=output;s.locked=locks;s.cols=cols;s.paired=paired;if(keepCorner)carryCorner(s,mapping,corner);return mapping
+ s.seats=output;s.locked=locks;s.cols=cols;s.paired=paired;return mapping
 }
 function migrate(s){if(!s.ids)assignIdentities(s);if(s.paired&&s.cols!==7)reflow(s,true)}
 assignIdentities(initial,state.ids?state:null);migrate(initial);if(!savedLayout)state=structuredClone(initial);else if(!state.ids)assignIdentities(state,initial);migrate(state);for(const r of records)migrate(r.snapshot);
@@ -1082,7 +1078,8 @@ const baseline=()=>records[0]?.snapshot||initial;
 const lastSaved=state;
 state=structuredClone(baseline());
 if(savedLayout&&samePlan(lastSaved,state))state.locked=lastSaved.locked.slice();
-if(needsUpdate)persist();
+if(!isSnapshot&&savedLayout&&lockDefaults<1&&samePlan(state,initial)&&!state.locked.includes(11))state.locked.push(11);
+if(needsUpdate||(!isSnapshot&&savedLayout&&lockDefaults<1))persist();
 window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
 // Lock preferences can persist independently only on the current home layout.
 function saveLocks(){
@@ -1096,7 +1093,7 @@ function saveLocks(){
 
 function persist(){
 
- try{localStorage.setItem(key,JSON.stringify({state,implemented:records,layoutRevision,beforeUpdate}));stored=true}catch{stored=false}
+ try{localStorage.setItem(key,JSON.stringify({state,implemented:records,lockDefaults:1,layoutRevision,beforeUpdate}));stored=true}catch{stored=false}
  return stored
 }
 function remember(){previous=structuredClone(state)}
@@ -1107,7 +1104,7 @@ function message(str,actions=[],timeout=0){
 }
 function help(){
  if(locking)message('轻点固定或解锁 · 已锁定 '+state.locked.length+' 个',state.locked.length?[['全部解锁',()=>{state.locked=[];saveLocks();draw()}],['完成',()=>setLock(false)]]:[['完成',()=>setLock(false)]]);
- else message(stored?'V14 · 长按名片拖动换座':'浏览器无法保存，请在离开前导出座位表',[['预览完整动画',()=>shuffle(true)]])
+ else message(stored?'V15 · 长按名片拖动换座':'浏览器无法保存，请在离开前导出座位表',[['预览完整动画',()=>shuffle(true)]])
 }
 function setLock(v){if(running||locking===v)return;const b=$('lock'),start=getComputedStyle(b).backgroundColor;locking=v;draw();lockTransition(b,start,v)}
 function draw(){
